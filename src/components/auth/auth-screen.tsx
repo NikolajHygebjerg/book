@@ -26,11 +26,13 @@ export function AuthScreen({ initialMode = "login" }: { initialMode?: Mode }) {
     setLoading(true);
     setError("");
 
+    const normalizedEmail = email.trim().toLowerCase();
+
     if (mode === "register") {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, phone, password }),
+        body: JSON.stringify({ name, email: normalizedEmail, phone, password }),
       });
 
       const data = await res.json();
@@ -43,7 +45,7 @@ export function AuthScreen({ initialMode = "login" }: { initialMode?: Mode }) {
     }
 
     const result = await signIn("credentials", {
-      email,
+      email: normalizedEmail,
       password,
       redirect: false,
     });

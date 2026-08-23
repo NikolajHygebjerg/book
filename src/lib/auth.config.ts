@@ -28,7 +28,12 @@ export const authConfig = {
       if (session.user) {
         if (token.id) {
           session.user.id = token.id as string;
-          session.user.isAdmin = await isAdminUser(token.id as string);
+          try {
+            session.user.isAdmin = await isAdminUser(token.id as string);
+          } catch {
+            session.user.isAdmin =
+              Boolean(token.isAdmin) || isAdminEmail(session.user.email);
+          }
         } else {
           session.user.isAdmin = isAdminEmail(session.user.email);
         }
