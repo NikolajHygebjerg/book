@@ -70,28 +70,17 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Ingen begivenheder fundet i ICS-filen" }, { status: 400 });
       }
 
-      const created = await db.$transaction(
-        events.map((event) =>
-          db.workshopCourse.create({
-            data: {
-              title: event.title,
-              startTime: event.startTime,
-              endTime: event.endTime,
-              blocksCapacity: WORKSHOP_CONFIG.maxCapacity,
-            },
-          })
-        )
-      );
+      const created = await db.workshopCourse.createMany({
+        data: events.map((event) => ({
+          title: event.title,
+          startTime: event.startTime,
+          endTime: event.endTime,
+          blocksCapacity: WORKSHOP_CONFIG.maxCapacity,
+        })),
+      });
 
       return NextResponse.json({
-        imported: created.length,
-        courses: created.map((course) => ({
-          id: course.id,
-          title: course.title,
-          startTime: course.startTime.toISOString(),
-          endTime: course.endTime.toISOString(),
-          blocksCapacity: course.blocksCapacity,
-        })),
+        imported: created.count,
       });
     }
 

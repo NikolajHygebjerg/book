@@ -59,4 +59,4 @@ export async function fetchWorkshopCourseCapacityBlocks(
   }));
 }
 
-export { parseIcsContent } from "./parse-ics";
+export { parseIcsContent, isBookingIcsEvent } from "./parse-ics";
