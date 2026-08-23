@@ -1,13 +1,13 @@
 import { db } from "./db";
 import { BookingSlot } from "./capacity";
-import { fetchGoogleCalendarEvents } from "./google-calendar/events";
 import { WORKSHOP_CONFIG } from "./config";
+import { fetchWorkshopCourseCapacityBlocks } from "./workshop-courses";
 
 export async function getExistingCapacityBlocks(
   rangeStart: Date,
   rangeEnd: Date
 ): Promise<BookingSlot[]> {
-  const [bookings, googleEvents] = await Promise.all([
+  const [bookings, courseBlocks] = await Promise.all([
     db.booking.findMany({
       where: {
         status: "CONFIRMED",
@@ -20,14 +20,8 @@ export async function getExistingCapacityBlocks(
         persons: true,
       },
     }),
-    fetchGoogleCalendarEvents(rangeStart, rangeEnd),
+    fetchWorkshopCourseCapacityBlocks(rangeStart, rangeEnd),
   ]);
-
-  const courseBlocks: BookingSlot[] = googleEvents.map((event) => ({
-    startTime: event.startTime,
-    endTime: event.endTime,
-    persons: WORKSHOP_CONFIG.maxCapacity,
-  }));
 
   return [...bookings, ...courseBlocks];
 }

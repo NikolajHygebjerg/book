@@ -104,7 +104,6 @@ model Booking {
   extraHoursPaid   Int           @default(0)
   totalPriceOre    Int           @default(0)
   stripeSessionId  String?
-  googleEventId    String?       @unique
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 
@@ -195,14 +194,14 @@ model SubscriptionPlanConfig {
   updatedAt       DateTime         @updatedAt
 }
 
-model GoogleCalendarIntegration {
-  id                  String    @id @default("default")
-  calendarId          String
-  calendarSummary     String?
-  accessToken         String?   @db.Text
-  refreshToken        String    @db.Text
-  tokenExpiry         DateTime?
-  syncBookingsEnabled Boolean   @default(true)
-  connectedByEmail    String
-  updatedAt           DateTime  @updatedAt
+model WorkshopCourse {
+  id             String   @id @default(cuid())
+  title          String
+  startTime      DateTime
+  endTime        DateTime
+  blocksCapacity Int      @default(10)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([startTime, endTime])
 }

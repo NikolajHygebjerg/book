@@ -5,7 +5,6 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { canAccommodate } from "@/lib/capacity";
 import { getExistingCapacityBlocks } from "@/lib/capacity-blocks";
-import { syncBookingToGoogleCalendar } from "@/lib/google-calendar";
 import { calculateBookingPrice } from "@/lib/pricing";
 import { getAvailableSubscriptionHours } from "@/lib/subscription";
 import { getPricingSettings } from "@/lib/pricing-settings";
@@ -133,12 +132,6 @@ export async function POST(request: Request) {
       const { recordSubscriptionHoursUsed } = await import("@/lib/subscription");
       if (pricing.subscriptionHoursUsed > 0) {
         await recordSubscriptionHoursUsed(session.user.id, pricing.subscriptionHoursUsed);
-      }
-
-      try {
-        await syncBookingToGoogleCalendar(booking.id);
-      } catch {
-        // Booking confirmed even if Google sync fails
       }
 
       return NextResponse.json({

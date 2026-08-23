@@ -1,7 +1,7 @@
 import { parseISO, endOfDay, startOfDay } from "date-fns";
 import { db } from "../db";
 import { bookingToCalendarEvent, buildCalendarGrid } from "../calendar/build-grid";
-import { fetchGoogleCalendarEvents } from "../google-calendar/events";
+import { fetchWorkshopCoursesInRange } from "../workshop-courses";
 
 export async function fetchWorkshopCalendarEvents(from: Date, to: Date) {
   const bookings = await db.booking.findMany({
@@ -21,9 +21,9 @@ export async function fetchWorkshopCalendarEvents(from: Date, to: Date) {
   });
 
   const bookingEvents = bookings.map(bookingToCalendarEvent);
-  const googleEvents = await fetchGoogleCalendarEvents(from, to);
+  const courseEvents = await fetchWorkshopCoursesInRange(from, to);
 
-  return [...bookingEvents, ...googleEvents].sort(
+  return [...bookingEvents, ...courseEvents].sort(
     (a, b) => a.startTime.getTime() - b.startTime.getTime()
   );
 }

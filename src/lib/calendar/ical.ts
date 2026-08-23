@@ -27,8 +27,8 @@ function eventToVevent(event: WorkshopCalendarEvent): string {
   const uid =
     event.source === "booking"
       ? `booking-${event.bookingId}@begejstring.dk`
-      : event.source === "google"
-        ? `google-${event.googleEventId}@begejstring.dk`
+      : event.source === "course"
+        ? `course-${event.id}@begejstring.dk`
         : `event-${event.id}@begejstring.dk`;
 
   const lines = [

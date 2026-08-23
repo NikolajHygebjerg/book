@@ -1,4 +1,4 @@
-export type CalendarEventSource = "booking" | "google" | "manual";
+export type CalendarEventSource = "booking" | "course" | "manual";
 
 export type WorkshopCalendarEvent = {
   id: string;
@@ -9,7 +9,6 @@ export type WorkshopCalendarEvent = {
   persons: number;
   firstName: string;
   bookingId?: string;
-  googleEventId?: string;
 };
 
 export type CalendarAttendee = {

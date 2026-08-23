@@ -5,7 +5,6 @@ import {
   getAvailableSubscriptionHours,
   recordSubscriptionHoursUsed,
 } from "./subscription";
-import { syncBookingToGoogleCalendar } from "./google-calendar";
 import { getStripe } from "./stripe";
 
 export async function finalizePendingBookingAfterUpgrade(
@@ -61,12 +60,6 @@ export async function finalizePendingBookingAfterUpgrade(
 
     if (pricing.subscriptionHoursUsed > 0) {
       await recordSubscriptionHoursUsed(userId, pricing.subscriptionHoursUsed);
-    }
-
-    try {
-      await syncBookingToGoogleCalendar(bookingId);
-    } catch {
-      // Booking confirmed even if Google sync fails
     }
 
     return { confirmed: true };

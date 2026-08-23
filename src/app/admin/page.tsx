@@ -6,16 +6,9 @@ import { getPricingSettings } from "@/lib/pricing-settings";
 import { getAdminAnalytics } from "@/lib/admin-analytics";
 import { AdminPricingEditor } from "@/components/admin/admin-pricing-editor";
 import { AdminAnalyticsPanel } from "@/components/admin/admin-analytics-panel";
-import {
-  AdminGoogleCalendarPanel,
-} from "@/components/admin/admin-google-calendar-panel";
-import { googleCalendarStatusMessage } from "@/lib/google-calendar/status-messages";
+import { AdminCoursesPanel } from "@/components/admin/admin-courses-panel";
 
-export default async function AdminPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ google?: string }>;
-}) {
+export default async function AdminPage() {
   const session = await auth();
   if (!session?.user?.email) {
     redirect("/");
@@ -38,9 +31,6 @@ export default async function AdminPage({
     );
   }
 
-  const params = await searchParams;
-  const googleMessage = googleCalendarStatusMessage(params.google);
-
   const [pricing, analytics] = await Promise.all([
     getPricingSettings(),
     getAdminAnalytics(),
@@ -51,10 +41,10 @@ export default async function AdminPage({
       <div className="mx-auto max-w-4xl space-y-8">
         <div>
           <h1 className="text-2xl font-bold text-stone-900 mb-2">Administration</h1>
-          <p className="text-stone-500">Styr priser, kalender og abonnementer.</p>
+          <p className="text-stone-500">Styr priser, kurser og abonnementer.</p>
         </div>
         <AdminAnalyticsPanel analytics={analytics} pricing={pricing} />
-        <AdminGoogleCalendarPanel initialMessage={googleMessage} />
+        <AdminCoursesPanel />
         <AdminPricingEditor initialPricing={pricing} />
       </div>
     </div>

@@ -57,10 +57,10 @@ function HourCell({ slot }: { slot: CalendarDay["hours"][number] }) {
         {slot.attendees.map((attendee) => (
           <li
             key={`${attendee.eventId}-${attendee.firstName}`}
-            className={attendee.source === "google" ? "text-violet-800 font-medium" : undefined}
+            className={attendee.source === "course" ? "text-violet-800 font-medium" : undefined}
           >
-            {attendee.source === "google" ? `Kursus: ${attendee.firstName}` : attendee.firstName}
-            {attendee.source !== "google" && attendee.persons > 1
+            {attendee.source === "course" ? `Kursus: ${attendee.firstName}` : attendee.firstName}
+            {attendee.source !== "course" && attendee.persons > 1
               ? ` ×${attendee.persons}`
               : ""}
           </li>
