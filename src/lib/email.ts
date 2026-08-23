@@ -1,4 +1,4 @@
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
 
 type SendEmailParams = {
   to: string;
@@ -11,29 +11,43 @@ function getFromAddress(): string {
   return process.env.EMAIL_FROM ?? "Begejstring <booking@begejstring.dk>";
 }
 
-export async function sendEmail(params: SendEmailParams): Promise<void> {
-  const apiKey = process.env.RESEND_API_KEY;
+function hasSmtpConfig(): boolean {
+  return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+}
 
-  if (!apiKey) {
+function createTransport() {
+  const port = Number(process.env.SMTP_PORT ?? "587");
+  const secure = process.env.SMTP_SECURE === "true" || port === 465;
+
+  return nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port,
+    secure,
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+    },
+  });
+}
+
+export async function sendEmail(params: SendEmailParams): Promise<void> {
+  if (!hasSmtpConfig()) {
     if (process.env.NODE_ENV === "production") {
-      throw new Error("RESEND_API_KEY mangler");
+      throw new Error("SMTP_HOST, SMTP_USER og SMTP_PASS mangler");
     }
     console.info("[email dev]", params.to, params.subject, params.text);
     return;
   }
 
-  const resend = new Resend(apiKey);
-  const { error } = await resend.emails.send({
+  const transport = createTransport();
+
+  await transport.sendMail({
     from: getFromAddress(),
     to: params.to,
     subject: params.subject,
     html: params.html,
     text: params.text,
   });
-
-  if (error) {
-    throw new Error(error.message);
-  }
 }
 
 export function buildPasswordResetEmail(resetUrl: string): Pick<
