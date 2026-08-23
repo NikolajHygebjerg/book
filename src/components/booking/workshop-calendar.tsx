@@ -10,7 +10,10 @@ import {
   subWeeks,
 } from "date-fns";
 import { da } from "date-fns/locale";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { CreateCourseForm } from "@/components/admin/create-course-form";
+import { Modal } from "@/components/ui/modal";
 import { TZDate } from "@date-fns/tz";
 import { WORKSHOP_CONFIG } from "@/lib/config";
 import { toDateInputValue, WORKSHOP_TIMEZONE } from "@/lib/booking-slots";
@@ -71,10 +74,13 @@ function HourCell({ slot }: { slot: CalendarDay["hours"][number] }) {
 }
 
 export function WorkshopCalendar() {
+  const { data: session } = useSession();
+  const isAdmin = session?.user?.isAdmin ?? false;
   const [weekAnchor, setWeekAnchor] = useState(() => new Date());
   const [grid, setGrid] = useState<CalendarGrid | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [createOpen, setCreateOpen] = useState(false);
 
   const weekRange = useMemo(() => getWeekRange(weekAnchor), [weekAnchor]);
 
@@ -175,7 +181,17 @@ export function WorkshopCalendar() {
           <p className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
         )}
 
-        <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-sm">
+        <div className="relative overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-sm">
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => setCreateOpen(true)}
+              aria-label="Opret kursus"
+              className="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand text-white shadow-md hover:bg-brand-dark"
+            >
+              <Plus className="h-5 w-5" />
+            </button>
+          )}
           {loading && !grid ? (
             <p className="p-8 text-center text-sm text-stone-500">Henter kalender…</p>
           ) : grid ? (
@@ -217,6 +233,21 @@ export function WorkshopCalendar() {
             </div>
           ) : null}
         </div>
+
+        <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Opret kursus">
+          <p className="mb-4 text-sm text-stone-500">
+            Kurset blokerer alle {WORKSHOP_CONFIG.maxCapacity} pladser i værkstedet i det angivne
+            tidsrum.
+          </p>
+          <CreateCourseForm
+            showCancel
+            onCancel={() => setCreateOpen(false)}
+            onSuccess={async () => {
+              setCreateOpen(false);
+              await fetchCalendar();
+            }}
+          />
+        </Modal>
       </div>
     </section>
   );
