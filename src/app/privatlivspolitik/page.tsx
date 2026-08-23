@@ -22,7 +22,8 @@ export default function PrivatlivspolitikPage() {
                 book.begejstring.dk
               </Link>{" "}
               kan brugere oprette konto, booke tid i værkstedet og administrere egne bookinger.
-              Værkstedets kursuskalender administreres internt i bookingtjenesten.
+              Værkstedets kursuskalender administreres internt i bookingtjenesten via
+              administratorpanelet — der bruges ikke ekstern kalendersynkronisering.
             </p>
           </section>
 

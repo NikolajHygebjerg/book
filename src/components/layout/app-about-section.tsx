@@ -18,14 +18,14 @@ export function AppAboutSection({ compact = false }: { compact?: boolean }) {
         keramikværkstedet og administrere egne bookinger og abonnement.
       </p>
       <p className="mt-3 leading-relaxed">
-        Værkstedets administrator forbinder Google Kalender for at synkronisere kurser og
-        begivenheder, så bookinger automatisk respekterer lukkede perioder, og bekræftede bookinger
-        oprettes som kalenderbegivenheder. Almindelige brugere logger ind med e-mail og
-        adgangskode — de forbinder ikke Google.
+        Værkstedets administrator administrerer kurser og begivenheder via admin-panelet (
+        <code className="rounded bg-stone-200/80 px-1 py-0.5 text-xs">/admin</code>
+        ), så bookinger automatisk respekterer lukkede perioder og kursustider. Almindelige brugere
+        logger ind med e-mail og adgangskode.
       </p>
       <p className="mt-3 leading-relaxed">
         Appen bruges af værkstedsgæster og abonnenter samt af Begejstrings administrator til
-        kalenderstyring.
+        kursus- og prisstyring.
       </p>
     </section>
   );

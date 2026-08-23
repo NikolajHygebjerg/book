@@ -131,8 +131,7 @@ export function AdminCoursesPanel() {
           <h2 className="text-lg font-semibold text-stone-900">Kurser</h2>
           <p className="text-sm text-stone-500 mt-1">
             Kurser blokerer alle {WORKSHOP_CONFIG.maxCapacity} pladser i værkstedet i det angivne
-            tidsrum. Opret kurser manuelt eller importer fra en .ics-fil (fx eksporteret fra Google
-            Kalender).
+            tidsrum. Opret kurser manuelt eller importer fra en .ics-fil.
           </p>
         </div>
       </div>

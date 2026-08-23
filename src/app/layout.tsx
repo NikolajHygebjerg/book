@@ -13,7 +13,7 @@ const geist = Geist({
 export const metadata: Metadata = {
   title: "Begejstring booking — Åbent værksted",
   description:
-    "Begejstring booking: Book tid i keramikværkstedet i Rønde. Medlemmer og gæster kan booke værkstedstid; administrator synkroniserer kurser via Google Kalender.",
+    "Begejstring booking: Book tid i keramikværkstedet i Rønde. Medlemmer og gæster kan booke værkstedstid; administrator administrerer kurser via det interne admin-panel.",
   manifest: "/manifest.json",
   icons: {
     icon: "/logo.png",
