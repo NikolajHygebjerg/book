@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { User } from "lucide-react";
 import { auth } from "@/lib/auth";
-import { isAdminEmail } from "@/lib/admin";
+import { isAdminSession } from "@/lib/admin";
 import { Logo } from "./logo";
 
 export async function Header() {
   const session = await auth();
-  const isAdmin = isAdminEmail(session?.user?.email);
+  const isAdmin = isAdminSession(session);
 
   return (
     <header className="border-b border-stone-100 bg-white sticky top-0 z-50">

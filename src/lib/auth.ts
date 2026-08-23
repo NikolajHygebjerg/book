@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
+import { isAdminEmail } from "./admin-access";
 import { db } from "./db";
 import { authConfig } from "./auth.config";
 
@@ -38,6 +39,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           id: user.id,
           email: user.email,
           name: user.name,
+          isAdmin: user.isAdmin || isAdminEmail(user.email),
         };
       },
     }),

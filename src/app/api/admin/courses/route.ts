@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
-import { isAdminEmail } from "@/lib/admin";
+import { requireAdminSession } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { WORKSHOP_CONFIG } from "@/lib/config";
 import { parseIcsContent } from "@/lib/workshop-courses";
@@ -18,11 +17,7 @@ const importSchema = z.object({
 });
 
 async function requireAdmin() {
-  const session = await auth();
-  if (!session?.user?.email || !isAdminEmail(session.user.email)) {
-    return null;
-  }
-  return session;
+  return requireAdminSession();
 }
 
 export async function GET() {

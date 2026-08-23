@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
-import { isAdminEmail } from "@/lib/admin";
+import { requireAdminSession } from "@/lib/admin";
 import {
   getPricingSettings,
   updatePricingSettings,
@@ -30,8 +29,8 @@ const updateSchema = z.object({
 });
 
 export async function PATCH(request: Request) {
-  const session = await auth();
-  if (!session?.user?.email || !isAdminEmail(session.user.email)) {
+  const session = await requireAdminSession();
+  if (!session) {
     return NextResponse.json({ error: "Ingen adgang" }, { status: 403 });
   }
 
@@ -79,8 +78,8 @@ export async function PATCH(request: Request) {
 }
 
 export async function GET() {
-  const session = await auth();
-  if (!session?.user?.email || !isAdminEmail(session.user.email)) {
+  const session = await requireAdminSession();
+  if (!session) {
     return NextResponse.json({ error: "Ingen adgang" }, { status: 403 });
   }
 
