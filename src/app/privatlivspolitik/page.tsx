@@ -3,7 +3,8 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Privatlivspolitik — Begejstring",
-  description: "Privatlivspolitik for Begejstrings bookingtjeneste.",
+  description:
+    "Privatlivspolitik for Begejstrings bookingtjeneste og Google Kalender-integration.",
 };
 
 export default function PrivatlivspolitikPage() {
@@ -22,8 +23,6 @@ export default function PrivatlivspolitikPage() {
                 book.begejstring.dk
               </Link>{" "}
               kan brugere oprette konto, booke tid i værkstedet og administrere egne bookinger.
-              Værkstedets kursuskalender administreres internt i bookingtjenesten via
-              administratorpanelet — der bruges ikke ekstern kalendersynkronisering.
             </p>
           </section>
 
@@ -32,19 +31,97 @@ export default function PrivatlivspolitikPage() {
             <ul className="mt-2 list-disc space-y-1 pl-5 leading-relaxed">
               <li>Navn, e-mail og telefonnummer ved oprettelse af konto og booking</li>
               <li>Bookingoplysninger (dato, tid, antal personer og betaling)</li>
-              <li>Kursusoplysninger (titel og tidspunkter) som administratoren indtaster i systemet</li>
               <li>Tekniske logdata nødvendige for at drive tjenesten</li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-semibold text-stone-900">Følsomme data og Google Kalender</h2>
+            <p className="mt-2 leading-relaxed">
+              I forbindelse med Google Kalender-integration behandler vi følgende følsomme data:
+            </p>
+            <ul className="mt-3 list-disc space-y-1 pl-5 leading-relaxed">
+              <li>
+                <strong className="font-medium text-stone-900">Google OAuth refresh tokens</strong>{" "}
+                — kryptografiske nøgler, der giver serveren begrænset adgang til værkstedets
+                Google Kalender
+              </li>
+              <li>
+                <strong className="font-medium text-stone-900">Kalenderbegivenhedsdata</strong> —
+                titler, tidspunkter og beskrivelser for kurser og bookinger i den tilknyttede
+                Google Kalender
+              </li>
+            </ul>
+            <p className="mt-3 leading-relaxed">
+              Disse data klassificeres som følsomme, fordi de giver adgang til og indhold fra en
+              tredjepartskalender. De behandles derfor med særlige tekniske og organisatoriske
+              beskyttelsesforanstaltninger som beskrevet nedenfor.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-semibold text-stone-900">Google Kalender-integration</h2>
+            <p className="mt-2 leading-relaxed">
+              Begejstring bruger Google Kalender til at synkronisere værkstedets kalender. Kun
+              værkstedets administrator forbinder en Google-konto via et admin-only OAuth-flow —
+              almindelige brugere og bookere forbinder aldrig deres egen Google-konto og giver ikke
+              adgang til personlige Google-data.
+            </p>
+            <ul className="mt-3 list-disc space-y-1 pl-5 leading-relaxed">
+              <li>
+                <strong className="font-medium text-stone-900">Læseadgang:</strong> Hentning af
+                kursus- og begivenhedsdata fra Google Kalender, så bookinger kan blokere tid, når
+                der er kurser i værkstedet
+              </li>
+              <li>
+                <strong className="font-medium text-stone-900">Skriveadgang:</strong> Oprettelse af
+                kalenderbegivenheder i Google Kalender, når bookinger bekræftes
+              </li>
+            </ul>
+            <p className="mt-3 leading-relaxed">
+              OAuth-scopet er begrænset til det, der er nødvendigt for kalendersynkronisering.
+              Google-brugerdata bruges udelukkende til at drive bookingtjenesten som beskrevet
+              ovenfor.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-semibold text-stone-900">Hvem har adgang</h2>
+            <p className="mt-2 leading-relaxed">
+              Adgang til følsomme Google Kalender-data er strengt begrænset:
+            </p>
+            <ul className="mt-3 list-disc space-y-1 pl-5 leading-relaxed">
+              <li>
+                Kun værkstedets autoriserede administrator kan initiere og administrere
+                Google Kalender-forbindelsen
+              </li>
+              <li>
+                Refresh tokens og kalenderdata behandles udelukkende server-side af
+                bookingapplikationen — de eksponeres aldrig i browseren eller til slutbrugere
+              </li>
+              <li>
+                Ingen medarbejdere, partnere eller tredjeparter har rutinemæssig adgang til
+                OAuth-tokens eller kalenderindhold
+              </li>
             </ul>
           </section>
 
           <section>
             <h2 className="text-lg font-semibold text-stone-900">Opbevaring og databeskyttelse</h2>
             <p className="mt-2 leading-relaxed">
-              Data opbevares i en krypteret PostgreSQL-database hos Neon (managed cloud database).
-              Databaseforbindelser er krypterede, og data gemmes udelukkende på serversiden — aldrig
-              i klienten eller i offentligt tilgængelige filer.
+              Følsomme data opbevares i en krypteret PostgreSQL-database hos Neon (managed cloud
+              database). Databaseforbindelser er krypterede, og data gemmes udelukkende på
+              serversiden — aldrig i klienten eller i offentligt tilgængelige filer.
             </p>
             <ul className="mt-3 list-disc space-y-1 pl-5 leading-relaxed">
+              <li>
+                Google OAuth refresh tokens gemmes i databasen og bruges kun til at forny
+                kalenderadgang i baggrunden
+              </li>
+              <li>
+                Kalenderbegivenhedsdata caches midlertidigt i databasen for at understøtte
+                tilgængelighedsberegning og synkronisering
+              </li>
               <li>
                 Adgangskoder til brugerkonti hashes med moderne, irreversible hash-algoritmer —
                 vi gemmer aldrig adgangskoder i klartekst
@@ -55,7 +132,8 @@ export default function PrivatlivspolitikPage() {
           <section>
             <h2 className="text-lg font-semibold text-stone-900">Sikkerhedsforanstaltninger</h2>
             <p className="mt-2 leading-relaxed">
-              Vi beskytter alle data med følgende foranstaltninger:
+              Vi beskytter alle data — herunder følsomme Google Kalender-data — med følgende
+              foranstaltninger:
             </p>
             <ul className="mt-3 list-disc space-y-1 pl-5 leading-relaxed">
               <li>
@@ -68,12 +146,18 @@ export default function PrivatlivspolitikPage() {
               </li>
               <li>
                 <strong className="font-medium text-stone-900">Sikre miljøvariabler:</strong>{" "}
-                API-nøgler og databaselegitimationsoplysninger opbevares i sikre servermiljøer og
-                eksponeres aldrig i kildekode eller klienten
+                API-nøgler, databaselegitimationsoplysninger og OAuth-hemmeligheder opbevares i
+                sikre servermiljøer og eksponeres aldrig i kildekode eller klienten
+              </li>
+              <li>
+                <strong className="font-medium text-stone-900">Begrænset OAuth-scope:</strong> Vi
+                anmoder kun om de Google Kalender-rettigheder, der er nødvendige for
+                synkronisering
               </li>
               <li>
                 <strong className="font-medium text-stone-900">Admin-only adgangskontrol:</strong>{" "}
-                Kun godkendte administratorer kan tilgå kursus- og prisindstillinger
+                Kun godkendte administratorer kan tilgå integrationsindstillinger og
+                kalenderforbindelsen
               </li>
             </ul>
           </section>
@@ -81,6 +165,11 @@ export default function PrivatlivspolitikPage() {
           <section>
             <h2 className="text-lg font-semibold text-stone-900">Opbevaring og sletning</h2>
             <ul className="mt-2 list-disc space-y-1 pl-5 leading-relaxed">
+              <li>
+                <strong className="font-medium text-stone-900">Google-forbindelse:</strong> Når
+                administratoren afbryder Google Kalender-integrationen, slettes tilknyttede OAuth
+                refresh tokens og cached kalenderdata fra vores database
+              </li>
               <li>
                 <strong className="font-medium text-stone-900">Bookingdata:</strong> Booking- og
                 kontoinformationer opbevares så længe det er nødvendigt for at administrere
@@ -98,9 +187,9 @@ export default function PrivatlivspolitikPage() {
           <section>
             <h2 className="text-lg font-semibold text-stone-900">Deling af data</h2>
             <p className="mt-2 leading-relaxed">
-              Vi sælger, udlejer eller deler ikke personlige data med tredjeparter til markedsføring
-              eller andre formål. Data deles udelukkende med infrastruktur- og tjenesteudbydere, der
-              er nødvendige for at drive tjenesten:
+              Vi sælger, udlejer eller deler ikke personlige data eller Google-brugerdata med
+              tredjeparter til markedsføring eller andre formål. Data deles udelukkende med
+              infrastruktur- og tjenesteudbydere, der er nødvendige for at drive tjenesten:
             </p>
             <ul className="mt-3 list-disc space-y-1 pl-5 leading-relaxed">
               <li>
@@ -113,6 +202,8 @@ export default function PrivatlivspolitikPage() {
               </li>
               <li>
                 <strong className="font-medium text-stone-900">Stripe</strong> — betalingsbehandling
+                (adskilt fra Google Kalender-data; Stripe modtager kun betalings- og
+                bookingoplysninger, der er nødvendige for transaktionen)
               </li>
             </ul>
             <p className="mt-3 leading-relaxed">
