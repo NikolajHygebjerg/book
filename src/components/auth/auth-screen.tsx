@@ -2,12 +2,10 @@
 
 import { useState } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
 
 type Mode = "login" | "register";
 
 export function AuthScreen({ initialMode = "login" }: { initialMode?: Mode }) {
-  const router = useRouter();
   const [mode, setMode] = useState<Mode>(initialMode);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -56,8 +54,7 @@ export function AuthScreen({ initialMode = "login" }: { initialMode?: Mode }) {
       return;
     }
 
-    router.push("/book");
-    router.refresh();
+    window.location.assign("/book");
   };
 
   return (

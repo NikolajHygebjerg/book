@@ -38,12 +38,26 @@ gh repo create begejstring --private --source=. --push
 | `STRIPE_PRICE_BASIS` | Stripe Price ID |
 | `STRIPE_PRICE_PLUS` | Stripe Price ID |
 | `STRIPE_PRICE_UNLIMITED` | Stripe Price ID |
-| `SMTP_HOST` | Mail-server, fx `mail.begejstring.dk` eller `smtp.e-studio.dk` |
-| `SMTP_PORT` | `587` (TLS) eller `465` (SSL) |
-| `SMTP_USER` | Email-adresse til afsender, fx `booking@begejstring.dk` |
+
+### Email (glemt adgangskode)
+
+**Vigtigt:** Vercel blokerer udgående SMTP (port 465/587). cPanel-mail (`mail.begejstring.dk`) virker **ikke** fra Vercel — brug **Resend** (HTTP API) i produktion.
+
+| Variabel | Beskrivelse |
+|----------|-------------|
+| `RESEND_API_KEY` | API-nøgle fra [resend.com](https://resend.com) |
+| `EMAIL_FROM` | `Begejstring <booking@begejstring.dk>` (kræver domæne-verificering i Resend) |
+
+Til lokal udvikling kan SMTP fra cPanel bruges i `.env`:
+
+| Variabel | Værdi (cPanel) |
+|----------|----------------|
+| `SMTP_HOST` | `mail.begejstring.dk` |
+| `SMTP_PORT` | `465` |
+| `SMTP_SECURE` | `true` |
+| `SMTP_USER` | `booking@begejstring.dk` |
 | `SMTP_PASS` | Adgangskode til mailkontoen |
-| `SMTP_SECURE` | `true` ved port 465, ellers udelad |
-| `EMAIL_FROM` | Afsender vist for modtager, fx `Begejstring <booking@begejstring.dk>` |
+| `EMAIL_FROM` | `Begejstring <booking@begejstring.dk>` |
 
 5. Kør database migration én gang:
    ```bash

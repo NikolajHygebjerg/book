@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { Resend } from "resend";
 
 type SendEmailParams = {
   to: string;
@@ -11,12 +12,16 @@ function getFromAddress(): string {
   return process.env.EMAIL_FROM ?? "Begejstring <booking@begejstring.dk>";
 }
 
+function hasResendConfig(): boolean {
+  return Boolean(process.env.RESEND_API_KEY);
+}
+
 function hasSmtpConfig(): boolean {
   return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 }
 
-function createTransport() {
-  const port = Number(process.env.SMTP_PORT ?? "587");
+function createSmtpTransport() {
+  const port = Number(process.env.SMTP_PORT ?? "465");
   const secure = process.env.SMTP_SECURE === "true" || port === 465;
 
   return nodemailer.createTransport({
@@ -30,17 +35,23 @@ function createTransport() {
   });
 }
 
-export async function sendEmail(params: SendEmailParams): Promise<void> {
-  if (!hasSmtpConfig()) {
-    if (process.env.NODE_ENV === "production") {
-      throw new Error("SMTP_HOST, SMTP_USER og SMTP_PASS mangler");
-    }
-    console.info("[email dev]", params.to, params.subject, params.text);
-    return;
+async function sendViaResend(params: SendEmailParams): Promise<void> {
+  const resend = new Resend(process.env.RESEND_API_KEY!);
+  const { error } = await resend.emails.send({
+    from: getFromAddress(),
+    to: params.to,
+    subject: params.subject,
+    html: params.html,
+    text: params.text,
+  });
+
+  if (error) {
+    throw new Error(error.message);
   }
+}
 
-  const transport = createTransport();
-
+async function sendViaSmtp(params: SendEmailParams): Promise<void> {
+  const transport = createSmtpTransport();
   await transport.sendMail({
     from: getFromAddress(),
     to: params.to,
@@ -48,6 +59,27 @@ export async function sendEmail(params: SendEmailParams): Promise<void> {
     html: params.html,
     text: params.text,
   });
+}
+
+export async function sendEmail(params: SendEmailParams): Promise<void> {
+  // Vercel blokerer udgående SMTP (port 465/587) — brug Resend i produktion.
+  if (hasResendConfig()) {
+    await sendViaResend(params);
+    return;
+  }
+
+  if (hasSmtpConfig()) {
+    await sendViaSmtp(params);
+    return;
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "Email er ikke konfigureret. Sæt RESEND_API_KEY på Vercel (SMTP virker ikke på Vercel)."
+    );
+  }
+
+  console.info("[email dev]", params.to, params.subject, params.text);
 }
 
 export function buildPasswordResetEmail(resetUrl: string): Pick<
