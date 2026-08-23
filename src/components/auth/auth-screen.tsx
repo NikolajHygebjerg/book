@@ -115,6 +115,14 @@ export function AuthScreen({ initialMode = "login" }: { initialMode?: Mode }) {
             autoComplete={mode === "login" ? "current-password" : "new-password"}
             className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light"
           />
+          {mode === "login" && (
+            <a
+              href="/glemt-adgangskode"
+              className="mt-2 inline-block text-sm text-brand hover:underline"
+            >
+              Glemt adgangskode?
+            </a>
+          )}
         </div>
 
         {error && (

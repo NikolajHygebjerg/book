@@ -38,6 +38,8 @@ gh repo create begejstring --private --source=. --push
 | `STRIPE_PRICE_BASIS` | Stripe Price ID |
 | `STRIPE_PRICE_PLUS` | Stripe Price ID |
 | `STRIPE_PRICE_UNLIMITED` | Stripe Price ID |
+| `RESEND_API_KEY` | API-nøgle fra [Resend](https://resend.com) til nulstilling af adgangskode |
+| `EMAIL_FROM` | Afsender, fx `Begejstring <booking@begejstring.dk>` (domæne skal verificeres i Resend) |
 
 5. Kør database migration én gang:
    ```bash

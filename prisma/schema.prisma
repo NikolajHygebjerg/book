@@ -50,12 +50,13 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  accounts      Account[]
-  sessions      Session[]
-  bookings      Booking[]
-  subscriptions Subscription[]
-  monthlyUsage  MonthlyUsage[]
-  payments      Payment[]
+  accounts             Account[]
+  sessions             Session[]
+  bookings             Booking[]
+  subscriptions        Subscription[]
+  monthlyUsage         MonthlyUsage[]
+  payments             Payment[]
+  passwordResetTokens  PasswordResetToken[]
 }
 
 model Account {
@@ -91,6 +92,18 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Booking {

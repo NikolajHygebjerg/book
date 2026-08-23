@@ -3,13 +3,24 @@ import { auth } from "@/lib/auth";
 import { Logo } from "@/components/layout/logo";
 import { AuthScreen } from "@/components/auth/auth-screen";
 
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ reset?: string }>;
+}) {
   const session = await auth();
   if (session) redirect("/book");
+
+  const { reset } = await searchParams;
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-4 py-12">
       <Logo size="lg" href={null} priority className="mb-10" />
+      {reset === "1" && (
+        <p className="mb-6 max-w-sm rounded-xl bg-green-50 px-4 py-3 text-center text-sm text-green-800">
+          Adgangskode opdateret. Log ind med din nye adgangskode.
+        </p>
+      )}
       <AuthScreen />
     </div>
   );
