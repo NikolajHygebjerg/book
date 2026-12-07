@@ -71,6 +71,7 @@ export async function POST(request: Request) {
         BASIS: process.env.WOOCOMMERCE_PRODUCT_ID_BASIS,
         PLUS: process.env.WOOCOMMERCE_PRODUCT_ID_PLUS,
         UNLIMITED: process.env.WOOCOMMERCE_PRODUCT_ID_UNLIMITED,
+        KAMPAGNE: process.env.WOOCOMMERCE_PRODUCT_ID_KAMPAGNE,
       };
       const productEnvKey = `WOOCOMMERCE_PRODUCT_ID_${plan}`;
       if (!productIdEnv[plan]?.trim()) {

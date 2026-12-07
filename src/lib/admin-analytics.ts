@@ -32,6 +32,7 @@ export async function getAdminAnalytics(): Promise<AdminAnalytics> {
     BASIS: 0,
     PLUS: 0,
     UNLIMITED: 0,
+    KAMPAGNE: 0,
   };
 
   for (const row of subscriptionGroups) {

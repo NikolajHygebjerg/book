@@ -2,11 +2,10 @@ import { NextResponse } from "next/server";
 import { format } from "date-fns";
 import { da } from "date-fns/locale";
 import { db } from "@/lib/db";
-import { getPricingSettings } from "@/lib/pricing-settings";
+import { getPlanPricingInfo } from "@/lib/subscription-plan-config";
 import {
   getWooBookingProductId,
   getWooProductIdForPlan,
-  planKey,
   stableUserMeta,
   verifyWooApiAuth,
 } from "@/lib/woocommerce";
@@ -84,8 +83,10 @@ export async function GET(request: Request, { params }: RouteParams) {
       );
     }
 
-    const pricing = await getPricingSettings();
-    const planPricing = pricing.subscriptions[planKey(checkout.plan)];
+    const planPricing = await getPlanPricingInfo(checkout.plan);
+    if (!planPricing) {
+      return NextResponse.json({ error: "Ukendt abonnementsplan" }, { status: 500 });
+    }
 
     const returnUrl =
       checkout.bookingId && checkout.upgradeFromBooking

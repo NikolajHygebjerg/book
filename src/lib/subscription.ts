@@ -4,6 +4,7 @@ import { db } from "./db";
 import { getSubscriptionMonthlyLimit } from "./pricing";
 import { getPricingSettings } from "./pricing-settings";
 import { SubscriptionPlanKey } from "./config";
+import { PROMO_PLAN, getPromoPlanMonthlyLimitHours } from "./promo-subscription";
 
 export function getMonthStart(date: Date = new Date()): Date {
   return startOfMonth(date);
@@ -35,9 +36,12 @@ export async function getAvailableSubscriptionHours(userId: string): Promise<num
   const subscription = await getActiveSubscription(userId);
   if (!subscription) return 0;
 
-  const plan = subscription.plan as SubscriptionPlanKey;
+  const plan = subscription.plan;
   const settings = await getPricingSettings();
-  const monthlyLimit = getSubscriptionMonthlyLimit(plan, settings);
+  const monthlyLimit =
+    plan === PROMO_PLAN
+      ? await getPromoPlanMonthlyLimitHours()
+      : getSubscriptionMonthlyLimit(plan as SubscriptionPlanKey, settings);
 
   if (monthlyLimit === Infinity) return Infinity;
 
@@ -72,6 +76,7 @@ export function planToStripePriceId(plan: SubscriptionPlan): string | undefined 
     BASIS: process.env.STRIPE_PRICE_BASIS,
     PLUS: process.env.STRIPE_PRICE_PLUS,
     UNLIMITED: process.env.STRIPE_PRICE_UNLIMITED,
+    KAMPAGNE: process.env.STRIPE_PRICE_KAMPAGNE,
   };
   return map[plan];
 }

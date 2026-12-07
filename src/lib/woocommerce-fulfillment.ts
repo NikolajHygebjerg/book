@@ -1,8 +1,7 @@
 import { db } from "@/lib/db";
 import { recordSubscriptionHoursUsed } from "@/lib/subscription";
 import { finalizePendingBookingAfterUpgrade } from "@/lib/finalize-pending-booking-after-upgrade";
-import { getPricingSettings } from "@/lib/pricing-settings";
-import { planKey } from "@/lib/woocommerce";
+import { getPlanMonthlyPriceOre } from "@/lib/subscription-plan-config";
 import { SubscriptionPlan, SubscriptionStatus } from "@/generated/prisma/client";
 
 export async function confirmBookingAfterPayment(bookingId: string, wooOrderId: string) {
@@ -72,8 +71,7 @@ export async function activateSubscriptionFromWoo(params: {
     });
   }
 
-  const pricing = await getPricingSettings();
-  const monthlyPriceOre = pricing.subscriptions[planKey(plan)].monthlyPriceOre;
+  const monthlyPriceOre = await getPlanMonthlyPriceOre(plan);
 
   const periodEnd = new Date();
   periodEnd.setMonth(periodEnd.getMonth() + 1);

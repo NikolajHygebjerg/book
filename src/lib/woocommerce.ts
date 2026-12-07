@@ -44,6 +44,7 @@ export function getWooProductIdForPlan(plan: SubscriptionPlan): number | null {
     BASIS: process.env.WOOCOMMERCE_PRODUCT_ID_BASIS,
     PLUS: process.env.WOOCOMMERCE_PRODUCT_ID_PLUS,
     UNLIMITED: process.env.WOOCOMMERCE_PRODUCT_ID_UNLIMITED,
+    KAMPAGNE: process.env.WOOCOMMERCE_PRODUCT_ID_KAMPAGNE,
   };
   const raw = map[plan];
   if (!raw) return null;

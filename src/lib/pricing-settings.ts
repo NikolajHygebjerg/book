@@ -1,5 +1,6 @@
 import { unstable_noStore as noStore } from "next/cache";
 import { SubscriptionPlan } from "@/generated/prisma/client";
+import { PROMO_PLAN } from "@/lib/promo-subscription";
 import { db } from "./db";
 import { PRICING, SubscriptionPlanKey, WORKSHOP_CONFIG } from "./config";
 
@@ -99,6 +100,14 @@ export async function ensurePricingDefaults(): Promise<void> {
       monthlyPriceOre: PRICING.subscriptions.UNLIMITED.monthlyPriceOre,
       monthlyListPriceOre: null,
     },
+    {
+      plan: PROMO_PLAN,
+      name: "Kampagne",
+      description: "1 time om måneden — kun via invitation",
+      hoursPerMonth: 1,
+      monthlyPriceOre: 100,
+      monthlyListPriceOre: null,
+    },
   ];
 
   for (const plan of planDefaults) {
@@ -142,6 +151,7 @@ export async function getPricingSettings(): Promise<PricingSettings> {
 
     const subscriptions = {} as Record<SubscriptionPlanKey, SubscriptionPlanSettings>;
     for (const row of subscriptionPlans) {
+      if (row.plan === PROMO_PLAN) continue;
       const key = row.plan as SubscriptionPlanKey;
       subscriptions[key] = {
         name: row.name,
