@@ -8,7 +8,9 @@ import { getExistingCapacityBlocks } from "@/lib/capacity-blocks";
 import { calculateBookingPrice } from "@/lib/pricing";
 import { getAvailableSubscriptionHours } from "@/lib/subscription";
 import { getPricingSettings } from "@/lib/pricing-settings";
+import { usesStripeCheckout } from "@/lib/checkout-provider";
 import { getStripe } from "@/lib/stripe";
+import { createWooCheckoutSession } from "@/lib/woocommerce";
 import { findNextAvailableSlot } from "@/lib/find-next-slot";
 import { toDateInputValue, toTimeInputValue, isBookingStartInPast, isWholeHourDate } from "@/lib/booking-slots";
 import { WORKSHOP_CONFIG, isValidBookingHours } from "@/lib/config";
@@ -138,6 +140,20 @@ export async function POST(request: Request) {
         bookingId: booking.id,
         requiresPayment: false,
         confirmed: true,
+      });
+    }
+
+    if (!usesStripeCheckout()) {
+      const { checkoutUrl } = await createWooCheckoutSession({
+        kind: "BOOKING",
+        userId: session.user.id,
+        bookingId: booking.id,
+      });
+
+      return NextResponse.json({
+        bookingId: booking.id,
+        requiresPayment: true,
+        checkoutUrl,
       });
     }
 

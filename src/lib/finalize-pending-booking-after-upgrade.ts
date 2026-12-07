@@ -5,7 +5,9 @@ import {
   getAvailableSubscriptionHours,
   recordSubscriptionHoursUsed,
 } from "./subscription";
+import { usesStripeCheckout } from "./checkout-provider";
 import { getStripe } from "./stripe";
+import { createWooCheckoutSession } from "./woocommerce";
 
 export async function finalizePendingBookingAfterUpgrade(
   userId: string,
@@ -63,6 +65,25 @@ export async function finalizePendingBookingAfterUpgrade(
     }
 
     return { confirmed: true };
+  }
+
+  if (!usesStripeCheckout()) {
+    const { checkoutUrl } = await createWooCheckoutSession({
+      kind: "BOOKING",
+      userId,
+      bookingId,
+    });
+
+    await db.booking.update({
+      where: { id: bookingId },
+      data: {
+        subscriptionHoursUsed: pricing.subscriptionHoursUsed,
+        extraHoursPaid: pricing.extraHours,
+        totalPriceOre: pricing.totalPriceOre,
+      },
+    });
+
+    return { confirmed: false, checkoutUrl };
   }
 
   const user = await db.user.findUnique({ where: { id: userId } });

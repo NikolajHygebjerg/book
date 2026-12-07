@@ -2,7 +2,13 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { usesStripeCheckout } from "@/lib/checkout-provider";
 import { getStripe } from "@/lib/stripe";
+import {
+  createWooCheckoutSession,
+  getWooStoreUrl,
+  isWooCommerceEnabled,
+} from "@/lib/woocommerce";
 import { SubscriptionPlan } from "@/generated/prisma/client";
 import { getPricingSettings } from "@/lib/pricing-settings";
 import { SubscriptionPlanKey } from "@/lib/config";
@@ -41,12 +47,33 @@ export async function POST(request: Request) {
       },
     });
 
-    if (existing?.stripeSubscriptionId) {
-      const stripeSession = await getStripe().billingPortal.sessions.create({
-        customer: existing.stripeCustomerId!,
-        return_url: `${process.env.NEXTAUTH_URL}/min-side/abonnement`,
+    if (existing) {
+      if (isWooCommerceEnabled()) {
+        const accountPath =
+          process.env.WOOCOMMERCE_MY_ACCOUNT_SUBSCRIPTIONS_PATH?.trim() ||
+          "/min-konto/abonnementer/";
+        return NextResponse.json({
+          portalUrl: `${getWooStoreUrl()}${accountPath.startsWith("/") ? accountPath : `/${accountPath}`}`,
+        });
+      }
+
+      if (existing.stripeSubscriptionId && existing.stripeCustomerId) {
+        const stripeSession = await getStripe().billingPortal.sessions.create({
+          customer: existing.stripeCustomerId,
+          return_url: `${process.env.NEXTAUTH_URL}/min-side/abonnement`,
+        });
+        return NextResponse.json({ portalUrl: stripeSession.url });
+      }
+    }
+
+    if (!usesStripeCheckout()) {
+      const { checkoutUrl } = await createWooCheckoutSession({
+        kind: "SUBSCRIPTION",
+        userId: session.user.id,
+        plan,
       });
-      return NextResponse.json({ portalUrl: stripeSession.url });
+
+      return NextResponse.json({ checkoutUrl });
     }
 
     const stripeSession = await getStripe().checkout.sessions.create({

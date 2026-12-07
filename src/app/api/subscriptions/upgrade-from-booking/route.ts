@@ -6,7 +6,9 @@ import { db } from "@/lib/db";
 import { canAccommodate } from "@/lib/capacity";
 import { getExistingCapacityBlocks } from "@/lib/capacity-blocks";
 import { getPricingSettings } from "@/lib/pricing-settings";
+import { usesStripeCheckout } from "@/lib/checkout-provider";
 import { getStripe } from "@/lib/stripe";
+import { createWooCheckoutSession } from "@/lib/woocommerce";
 import {
   getActiveSubscription,
   getAvailableSubscriptionHours,
@@ -143,6 +145,23 @@ export async function POST(request: Request) {
         },
       },
     });
+
+    if (!usesStripeCheckout()) {
+      const { checkoutUrl } = await createWooCheckoutSession({
+        kind: "SUBSCRIPTION_UPGRADE",
+        userId: session.user.id,
+        bookingId: booking.id,
+        plan: upgradePlan as SubscriptionPlan,
+        upgradeFromBooking: true,
+        previousWooSubscriptionId: subscription.wooSubscriptionId,
+      });
+
+      return NextResponse.json({
+        checkoutUrl,
+        upgradePlan,
+        bookingId: booking.id,
+      });
+    }
 
     const stripeSession = await getStripe().checkout.sessions.create({
       mode: "subscription",

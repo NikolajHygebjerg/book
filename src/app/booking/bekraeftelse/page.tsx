@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { finalizePendingBookingAfterUpgrade } from "@/lib/finalize-pending-booking-after-upgrade";
 import { ensureSubscriptionUpgradedFromCheckoutSession } from "@/lib/ensure-subscription-upgrade";
+import { usesStripeCheckout } from "@/lib/checkout-provider";
 
 export default async function ConfirmationPage({
   searchParams,
@@ -21,12 +22,14 @@ export default async function ConfirmationPage({
 
     if (booking?.status === "PENDING") {
       try {
-        const stripeSessionId = params.session_id ?? booking.stripeSessionId;
-        if (stripeSessionId) {
-          await ensureSubscriptionUpgradedFromCheckoutSession(
-            session.user.id,
-            stripeSessionId
-          );
+        if (usesStripeCheckout()) {
+          const stripeSessionId = params.session_id ?? booking.stripeSessionId;
+          if (stripeSessionId) {
+            await ensureSubscriptionUpgradedFromCheckoutSession(
+              session.user.id,
+              stripeSessionId
+            );
+          }
         }
 
         const result = await finalizePendingBookingAfterUpgrade(

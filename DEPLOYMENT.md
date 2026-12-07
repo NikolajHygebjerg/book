@@ -82,7 +82,24 @@ Værdi: cname.vercel-dns.com
 
 Vent 5–30 min på DNS-propagering. Vercel udsteder automatisk SSL.
 
-### 5. Stripe webhook (produktion)
+### 5. WooCommerce checkout (OnPay på begejstring.dk)
+
+Når disse variabler er sat på Vercel, sendes kunder til WooCommerce-kurven i stedet for Stripe:
+
+| Variabel | Beskrivelse |
+|----------|-------------|
+| `WOOCOMMERCE_STORE_URL` | `https://begejstring.dk` |
+| `WOOCOMMERCE_API_SECRET` | Delt hemmelighed (samme i WP-plugin) |
+| `WOOCOMMERCE_PRODUCT_ID_BOOKING` | Produkt-ID for enkeltbooking |
+| `WOOCOMMERCE_PRODUCT_ID_BASIS` / `_PLUS` / `_UNLIMITED` | Abonnementsprodukt-ID’er |
+| `WOOCOMMERCE_MY_ACCOUNT_SUBSCRIPTIONS_PATH` | Fx `/min-konto/abonnementer/` |
+
+1. Kør migration: `DATABASE_URL="..." npx prisma migrate deploy`
+2. Installér WordPress-pluginet fra mappen `wordpress/begejstring-checkout/` (se README derinde).
+3. Opret WooCommerce-produkter (booking + månedlige abonnementer via Dandomain).
+4. Test: opret booking → redirect til kurv → betal → booking status `CONFIRMED` i appen.
+
+### 6. Stripe webhook (kun hvis Stripe stadig bruges)
 
 1. Stripe Dashboard → **Webhooks → Add endpoint**
 2. URL: `https://book.begejstring.dk/api/stripe/webhook`
@@ -92,7 +109,7 @@ Vent 5–30 min på DNS-propagering. Vercel udsteder automatisk SSL.
    - `customer.subscription.deleted`
 4. Kopiér signing secret til `STRIPE_WEBHOOK_SECRET` i Vercel
 
-### 6. GitHub Actions secrets (til workflow)
+### 7. GitHub Actions secrets (til workflow)
 
 Gå til GitHub → repo → **Settings → Secrets and variables → Actions**
 
