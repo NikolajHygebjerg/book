@@ -72,6 +72,16 @@ export async function createWooCheckoutSession(params: CreateWooCheckoutParams) 
     throw new Error("WooCommerce er ikke konfigureret");
   }
 
+  const userExists = await db.user.findUnique({
+    where: { id: params.userId },
+    select: { id: true },
+  });
+  if (!userExists) {
+    throw new Error(
+      "Bruger findes ikke i databasen — log ud og log ind igen på book.begejstring.dk"
+    );
+  }
+
   const token = createCheckoutToken();
   const expiresAt = addMinutes(new Date(), 45);
 
