@@ -3,6 +3,10 @@
 import { useState } from "react";
 import { formatDKK, SubscriptionPlanKey } from "@/lib/config";
 import { SubscriptionPlanPrice } from "@/components/subscription/subscription-plan-price";
+import {
+  SubscriptionIntroOfferBadge,
+  SubscriptionIntroOfferNotice,
+} from "@/components/subscription/subscription-intro-offer";
 import { PricingSettings } from "@/lib/pricing-settings";
 import { Check } from "lucide-react";
 
@@ -82,9 +86,10 @@ export function SubscriptionManager({
       )}
 
       <section>
-        <h2 className="text-lg font-semibold text-stone-900 mb-4">
+        <h2 className="text-lg font-semibold text-stone-900 mb-2">
           {data.subscription ? "Skift abonnement" : "Vælg abonnement"}
         </h2>
+        <SubscriptionIntroOfferNotice className="mb-4" />
         <div className="grid gap-4 sm:grid-cols-3">
           {PLAN_ORDER.map((key) => {
             const plan = pricing.subscriptions[key];
@@ -100,6 +105,7 @@ export function SubscriptionManager({
 
             const cardContent = (
               <>
+                <SubscriptionIntroOfferBadge />
                 <h3 className="font-semibold text-stone-900 text-lg">{plan.name}</h3>
                 <SubscriptionPlanPrice
                   monthlyPriceOre={plan.monthlyPriceOre}

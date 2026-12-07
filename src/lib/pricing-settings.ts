@@ -39,7 +39,7 @@ function defaultSettings(): PricingSettings {
       },
       UNLIMITED: {
         ...PRICING.subscriptions.UNLIMITED,
-        hoursPerMonth: "unlimited",
+        hoursPerMonth: PRICING.subscriptions.UNLIMITED.hoursPerMonth,
         monthlyListPriceOre: null,
       },
     },
@@ -95,7 +95,7 @@ export async function ensurePricingDefaults(): Promise<void> {
       plan: "UNLIMITED",
       name: PRICING.subscriptions.UNLIMITED.name,
       description: PRICING.subscriptions.UNLIMITED.description,
-      hoursPerMonth: 0,
+      hoursPerMonth: PRICING.subscriptions.UNLIMITED.hoursPerMonth,
       monthlyPriceOre: PRICING.subscriptions.UNLIMITED.monthlyPriceOre,
       monthlyListPriceOre: null,
     },

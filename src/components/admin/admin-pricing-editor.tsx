@@ -282,29 +282,26 @@ export function AdminPricingEditor({ initialPricing }: { initialPricing: Pricing
               </label>
               <label className="block max-w-xs">
                 <span className="text-sm font-medium text-stone-700">Timer per måned</span>
-                {planKey === "UNLIMITED" ? (
-                  <p className="mt-2 text-sm text-stone-500">Ubegrænset</p>
-                ) : (
-                  <input
-                    type="number"
-                    min={1}
-                    max={744}
-                    value={isUnlimited ? "" : plan.hoursPerMonth}
-                    onChange={(e) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        subscriptions: {
-                          ...prev.subscriptions,
-                          [planKey]: {
-                            ...prev.subscriptions[planKey],
-                            hoursPerMonth: parseInt(e.target.value, 10) || 1,
-                          },
+                <input
+                  type="number"
+                  min={1}
+                  max={744}
+                  value={isUnlimited ? "" : plan.hoursPerMonth}
+                  disabled={isUnlimited}
+                  onChange={(e) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      subscriptions: {
+                        ...prev.subscriptions,
+                        [planKey]: {
+                          ...prev.subscriptions[planKey],
+                          hoursPerMonth: parseInt(e.target.value, 10) || 1,
                         },
-                      }))
-                    }
-                    className="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light"
-                  />
-                )}
+                      },
+                    }))
+                  }
+                  className="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light disabled:bg-stone-50"
+                />
               </label>
             </div>
           );

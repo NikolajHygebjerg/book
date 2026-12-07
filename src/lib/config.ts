@@ -48,13 +48,19 @@ export const PRICING = {
       description: "15 timer om måneden i værkstedet",
     },
     UNLIMITED: {
-      name: "Ubegrænset",
-      hoursPerMonth: Infinity,
+      name: "Max",
+      hoursPerMonth: 50,
       monthlyPriceOre: 99900, // 999 kr/måned
-      description: "Book så mange timer du vil",
+      description: "50 timer om måneden i værkstedet",
     },
   },
 } as const;
+
+/** Vises på alle abonnementsplaner i intro-perioden */
+export const SUBSCRIPTION_INTRO_OFFER_LABEL = "Introduktionstilbud";
+
+export const SUBSCRIPTION_INTRO_OFFER_NOTICE =
+  "Introduktionstilbud — prisen kan stige om ca. 3 måneder, når vi har evalueret løsningen.";
 
 export type SubscriptionPlanKey = keyof typeof PRICING.subscriptions;
 

@@ -440,33 +440,27 @@ export function BookingWizard({
 
             {showSubscriptionHoursInfo && (
               <div className="rounded-xl border border-brand-light bg-brand-light p-4">
-                {hasUnlimitedSubscription ? (
-                  <p className="text-sm font-medium text-brand-dark">
-                    Ubegrænset abonnement — du har ingen begrænsning på timer efter denne
-                    booking.
+                <p className="text-sm font-medium text-brand-dark">
+                  Abonnementstimer tilbage efter booking
+                </p>
+                <p className="mt-1 text-2xl font-bold text-brand-dark">
+                  {hasUnlimitedSubscription
+                    ? "Ubegrænset"
+                    : `${subscriptionHoursRemainingAfterBooking} ${
+                        subscriptionHoursRemainingAfterBooking === 1 ? "time" : "timer"
+                      }`}
+                </p>
+                {!hasUnlimitedSubscription && pricing.subscriptionHoursUsed > 0 && (
+                  <p className="mt-1 text-sm text-brand">
+                    {pricing.subscriptionHoursUsed}{" "}
+                    {pricing.subscriptionHoursUsed === 1 ? "time" : "timer"} bruges på denne
+                    booking
                   </p>
-                ) : (
-                  <>
-                    <p className="text-sm font-medium text-brand-dark">
-                      Abonnementstimer tilbage efter booking
-                    </p>
-                    <p className="mt-1 text-2xl font-bold text-brand-dark">
-                      {subscriptionHoursRemainingAfterBooking}{" "}
-                      {subscriptionHoursRemainingAfterBooking === 1 ? "time" : "timer"}
-                    </p>
-                    {pricing.subscriptionHoursUsed > 0 && (
-                      <p className="mt-1 text-sm text-brand">
-                        {pricing.subscriptionHoursUsed}{" "}
-                        {pricing.subscriptionHoursUsed === 1 ? "time" : "timer"} bruges på denne
-                        booking
-                      </p>
-                    )}
-                    {pricing.subscriptionHoursUsed === 0 && (
-                      <p className="mt-1 text-sm text-brand">
-                        Denne booking bruger ingen abonnementstimer
-                      </p>
-                    )}
-                  </>
+                )}
+                {!hasUnlimitedSubscription && pricing.subscriptionHoursUsed === 0 && (
+                  <p className="mt-1 text-sm text-brand">
+                    Denne booking bruger ingen abonnementstimer
+                  </p>
                 )}
               </div>
             )}

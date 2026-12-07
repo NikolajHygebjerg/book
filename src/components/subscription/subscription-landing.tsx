@@ -3,6 +3,10 @@ import { Check } from "lucide-react";
 import { SubscriptionPlanKey } from "@/lib/config";
 import { PricingSettings } from "@/lib/pricing-settings";
 import { SubscriptionPlanPrice } from "@/components/subscription/subscription-plan-price";
+import {
+  SubscriptionIntroOfferBadge,
+  SubscriptionIntroOfferNotice,
+} from "@/components/subscription/subscription-intro-offer";
 
 const PLAN_META: Record<SubscriptionPlanKey, { highlight: boolean }> = {
   BASIS: { highlight: false },
@@ -43,6 +47,7 @@ export function SubscriptionLanding({
           passer dig (når der ikke er kurser i værkstedet), og betal kun for det, abonnementet
           ikke dækker.
         </p>
+        <SubscriptionIntroOfferNotice className="mt-4 max-w-xl mx-auto" />
       </section>
 
       <section className="grid gap-4 sm:grid-cols-3 max-w-4xl mx-auto">
@@ -59,8 +64,9 @@ export function SubscriptionLanding({
                   : "border-stone-200 bg-white"
               }`}
             >
+              <SubscriptionIntroOfferBadge />
               {highlight && (
-                <span className="mb-3 inline-block w-fit rounded-full bg-brand px-3 py-0.5 text-xs font-medium text-white">
+                <span className="mb-2 inline-block w-fit rounded-full bg-brand px-3 py-0.5 text-xs font-medium text-white">
                   Mest populær
                 </span>
               )}
