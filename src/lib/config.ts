@@ -36,15 +36,15 @@ export const PRICING = {
     BASIS: {
       name: "Basis",
       hoursPerMonth: 5,
-      monthlyPriceOre: 12000, // 120 kr/måned
-      monthlyListPriceOre: 15000, // normalpris 150 kr
+      monthlyPriceOre: 9900, // 99 kr/måned
+      monthlyListPriceOre: 15000, // normalpris (intro)
       description: "5 timer om måneden i værkstedet",
     },
     PLUS: {
       name: "Plus",
       hoursPerMonth: 15,
-      monthlyPriceOre: 35000, // 350 kr/måned
-      monthlyListPriceOre: 45000, // normalpris 450 kr
+      monthlyPriceOre: 29900, // 299 kr/måned
+      monthlyListPriceOre: 45000, // normalpris (intro)
       description: "15 timer om måneden i værkstedet",
     },
     UNLIMITED: {
