@@ -8,6 +8,7 @@ export type SubscriptionPlanSettings = {
   description: string;
   hoursPerMonth: number | "unlimited";
   monthlyPriceOre: number;
+  monthlyListPriceOre?: number | null;
 };
 
 export type PricingSettings = {
@@ -26,11 +27,20 @@ function defaultSettings(): PricingSettings {
     bookingHourPrices,
     potteryWheelPerHourOre: PRICING.potteryWheelPerHourOre,
     subscriptions: {
-      BASIS: { ...PRICING.subscriptions.BASIS, hoursPerMonth: 5 },
-      PLUS: { ...PRICING.subscriptions.PLUS, hoursPerMonth: 15 },
+      BASIS: {
+        ...PRICING.subscriptions.BASIS,
+        hoursPerMonth: 5,
+        monthlyListPriceOre: PRICING.subscriptions.BASIS.monthlyListPriceOre,
+      },
+      PLUS: {
+        ...PRICING.subscriptions.PLUS,
+        hoursPerMonth: 15,
+        monthlyListPriceOre: PRICING.subscriptions.PLUS.monthlyListPriceOre,
+      },
       UNLIMITED: {
         ...PRICING.subscriptions.UNLIMITED,
         hoursPerMonth: "unlimited",
+        monthlyListPriceOre: null,
       },
     },
   };
@@ -63,6 +73,7 @@ export async function ensurePricingDefaults(): Promise<void> {
     description: string;
     hoursPerMonth: number;
     monthlyPriceOre: number;
+    monthlyListPriceOre: number | null;
   }> = [
     {
       plan: "BASIS",
@@ -70,6 +81,7 @@ export async function ensurePricingDefaults(): Promise<void> {
       description: PRICING.subscriptions.BASIS.description,
       hoursPerMonth: PRICING.subscriptions.BASIS.hoursPerMonth,
       monthlyPriceOre: PRICING.subscriptions.BASIS.monthlyPriceOre,
+      monthlyListPriceOre: PRICING.subscriptions.BASIS.monthlyListPriceOre ?? null,
     },
     {
       plan: "PLUS",
@@ -77,6 +89,7 @@ export async function ensurePricingDefaults(): Promise<void> {
       description: PRICING.subscriptions.PLUS.description,
       hoursPerMonth: PRICING.subscriptions.PLUS.hoursPerMonth,
       monthlyPriceOre: PRICING.subscriptions.PLUS.monthlyPriceOre,
+      monthlyListPriceOre: PRICING.subscriptions.PLUS.monthlyListPriceOre ?? null,
     },
     {
       plan: "UNLIMITED",
@@ -84,6 +97,7 @@ export async function ensurePricingDefaults(): Promise<void> {
       description: PRICING.subscriptions.UNLIMITED.description,
       hoursPerMonth: 0,
       monthlyPriceOre: PRICING.subscriptions.UNLIMITED.monthlyPriceOre,
+      monthlyListPriceOre: null,
     },
   ];
 
@@ -134,6 +148,7 @@ export async function getPricingSettings(): Promise<PricingSettings> {
         description: row.description,
         hoursPerMonth: row.hoursPerMonth === 0 ? "unlimited" : row.hoursPerMonth,
         monthlyPriceOre: row.monthlyPriceOre,
+        monthlyListPriceOre: row.monthlyListPriceOre,
       };
     }
 
@@ -164,6 +179,7 @@ export type PricingUpdateInput = {
       description: string;
       hoursPerMonth: number | "unlimited";
       monthlyPriceOre: number;
+      monthlyListPriceOre?: number | null;
     }
   >;
 };
@@ -208,6 +224,7 @@ export async function updatePricingSettings(input: PricingUpdateInput): Promise<
         hoursPerMonth:
           settings.hoursPerMonth === "unlimited" ? 0 : settings.hoursPerMonth,
         monthlyPriceOre: settings.monthlyPriceOre,
+        monthlyListPriceOre: settings.monthlyListPriceOre ?? null,
       },
       update: {
         name: settings.name,
@@ -215,6 +232,7 @@ export async function updatePricingSettings(input: PricingUpdateInput): Promise<
         hoursPerMonth:
           settings.hoursPerMonth === "unlimited" ? 0 : settings.hoursPerMonth,
         monthlyPriceOre: settings.monthlyPriceOre,
+        monthlyListPriceOre: settings.monthlyListPriceOre ?? null,
       },
     });
   }

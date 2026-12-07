@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { formatDKK, SubscriptionPlanKey } from "@/lib/config";
+import { SubscriptionPlanKey } from "@/lib/config";
 import { PricingSettings } from "@/lib/pricing-settings";
+import { SubscriptionPlanPrice } from "@/components/subscription/subscription-plan-price";
 
 const PLAN_META: Record<SubscriptionPlanKey, { highlight: boolean }> = {
   BASIS: { highlight: false },
@@ -64,10 +65,10 @@ export function SubscriptionLanding({
                 </span>
               )}
               <h2 className="font-semibold text-stone-900 text-lg">{plan.name}</h2>
-              <p className="text-3xl font-bold text-stone-900 mt-2">
-                {formatDKK(plan.monthlyPriceOre)}
-                <span className="text-sm font-normal text-stone-500">/md</span>
-              </p>
+              <SubscriptionPlanPrice
+                monthlyPriceOre={plan.monthlyPriceOre}
+                monthlyListPriceOre={plan.monthlyListPriceOre}
+              />
               <p className="text-sm text-stone-500 mt-2 flex-1">{plan.description}</p>
               <ul className="mt-4 space-y-2 text-sm text-stone-600">
                 <li className="flex items-center gap-2">

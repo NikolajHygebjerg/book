@@ -16,6 +16,7 @@ const subscriptionSchema = z.object({
     z.number().int().min(1).max(744),
   ]),
   monthlyPriceOre: z.number().int().min(0),
+  monthlyListPriceOre: z.number().int().min(0).nullable().optional(),
 });
 
 const updateSchema = z.object({

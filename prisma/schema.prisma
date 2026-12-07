@@ -212,12 +212,13 @@ model BookingHourPrice {
 }
 
 model SubscriptionPlanConfig {
-  plan            SubscriptionPlan @id
-  name            String
-  description     String
-  hoursPerMonth   Int
-  monthlyPriceOre Int
-  updatedAt       DateTime         @updatedAt
+  plan                SubscriptionPlan @id
+  name                String
+  description         String
+  hoursPerMonth       Int
+  monthlyPriceOre     Int
+  monthlyListPriceOre Int?
+  updatedAt           DateTime         @updatedAt
 }
 
 model WooCheckoutSession {

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { formatDKK, SubscriptionPlanKey } from "@/lib/config";
+import { SubscriptionPlanPrice } from "@/components/subscription/subscription-plan-price";
 import { PricingSettings } from "@/lib/pricing-settings";
 import { Check } from "lucide-react";
 
@@ -100,10 +101,10 @@ export function SubscriptionManager({
             const cardContent = (
               <>
                 <h3 className="font-semibold text-stone-900 text-lg">{plan.name}</h3>
-                <p className="text-3xl font-bold text-stone-900 mt-2">
-                  {formatDKK(plan.monthlyPriceOre)}
-                  <span className="text-sm font-normal text-stone-500">/md</span>
-                </p>
+                <SubscriptionPlanPrice
+                  monthlyPriceOre={plan.monthlyPriceOre}
+                  monthlyListPriceOre={plan.monthlyListPriceOre}
+                />
                 <p className="text-sm text-stone-500 mt-2 flex-1">{plan.description}</p>
                 <ul className="mt-4 space-y-2 text-sm text-stone-600">
                   <li className="flex items-center gap-2">

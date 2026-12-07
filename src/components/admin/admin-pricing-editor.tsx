@@ -20,6 +20,7 @@ type FormState = {
       description: string;
       hoursPerMonth: number | "unlimited";
       monthlyPriceOre: number;
+      monthlyListPriceOre: number | null;
     }
   >;
 };
@@ -29,9 +30,18 @@ function toFormState(pricing: PricingSettings): FormState {
     potteryWheelPerHourOre: pricing.potteryWheelPerHourOre,
     bookingHourPrices: { ...pricing.bookingHourPrices },
     subscriptions: {
-      BASIS: { ...pricing.subscriptions.BASIS },
-      PLUS: { ...pricing.subscriptions.PLUS },
-      UNLIMITED: { ...pricing.subscriptions.UNLIMITED },
+      BASIS: {
+        ...pricing.subscriptions.BASIS,
+        monthlyListPriceOre: pricing.subscriptions.BASIS.monthlyListPriceOre ?? null,
+      },
+      PLUS: {
+        ...pricing.subscriptions.PLUS,
+        monthlyListPriceOre: pricing.subscriptions.PLUS.monthlyListPriceOre ?? null,
+      },
+      UNLIMITED: {
+        ...pricing.subscriptions.UNLIMITED,
+        monthlyListPriceOre: pricing.subscriptions.UNLIMITED.monthlyListPriceOre ?? null,
+      },
     },
   };
 }
@@ -208,6 +218,38 @@ export function AdminPricingEditor({ initialPricing }: { initialPricing: Pricing
                             [planKey]: {
                               ...prev.subscriptions[planKey],
                               monthlyPriceOre: krInputToOre(e.target.value),
+                            },
+                          },
+                        }))
+                      }
+                      className="w-full rounded-xl border border-stone-200 px-3 py-2 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light"
+                    />
+                    <span className="text-sm text-stone-500">kr/md</span>
+                  </div>
+                </label>
+                <label className="block">
+                  <span className="text-sm font-medium text-stone-700">Normalpris (valgfri)</span>
+                  <div className="mt-1 flex items-center gap-2">
+                    <input
+                      type="number"
+                      min={0}
+                      value={
+                        plan.monthlyListPriceOre != null
+                          ? oreToKrInput(plan.monthlyListPriceOre)
+                          : ""
+                      }
+                      placeholder="—"
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          subscriptions: {
+                            ...prev.subscriptions,
+                            [planKey]: {
+                              ...prev.subscriptions[planKey],
+                              monthlyListPriceOre:
+                                e.target.value.trim() === ""
+                                  ? null
+                                  : krInputToOre(e.target.value),
                             },
                           },
                         }))
