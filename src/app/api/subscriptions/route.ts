@@ -67,6 +67,21 @@ export async function POST(request: Request) {
     }
 
     if (!usesStripeCheckout()) {
+      const productIdEnv: Record<SubscriptionPlan, string | undefined> = {
+        BASIS: process.env.WOOCOMMERCE_PRODUCT_ID_BASIS,
+        PLUS: process.env.WOOCOMMERCE_PRODUCT_ID_PLUS,
+        UNLIMITED: process.env.WOOCOMMERCE_PRODUCT_ID_UNLIMITED,
+      };
+      const productEnvKey = `WOOCOMMERCE_PRODUCT_ID_${plan}`;
+      if (!productIdEnv[plan]?.trim()) {
+        return NextResponse.json(
+          {
+            error: `${productEnvKey} mangler i Vercel — tilføj WooCommerce produkt-ID og redeploy.`,
+          },
+          { status: 503 }
+        );
+      }
+
       const { checkoutUrl } = await createWooCheckoutSession({
         kind: "SUBSCRIPTION",
         userId: session.user.id,
@@ -102,8 +117,11 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json({ checkoutUrl: stripeSession.url });
-  } catch {
-    return NextResponse.json({ error: "Kunne ikke starte abonnement" }, { status: 500 });
+  } catch (error) {
+    console.error("POST /api/subscriptions", error);
+    const message =
+      error instanceof Error ? error.message : "Kunne ikke starte abonnement";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
