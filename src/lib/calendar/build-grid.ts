@@ -1,13 +1,7 @@
-import {
-  addHours,
-  eachDayOfInterval,
-  format,
-  isBefore,
-  isEqual,
-  parseISO,
-} from "date-fns";
+import { eachDayOfInterval, format, parseISO } from "date-fns";
 import { da } from "date-fns/locale";
 import { WORKSHOP_CONFIG } from "../config";
+import { hourSlotOverlapsRange } from "../capacity";
 import { parseBookingDateTime, toTimeInputValue, WORKSHOP_TIMEZONE } from "../booking-slots";
 import { TZDate } from "@date-fns/tz";
 import { extractFirstName } from "./first-name";
@@ -24,11 +18,7 @@ export const CALENDAR_DISPLAY_HOUR_START = 7;
 export const CALENDAR_DISPLAY_HOUR_END = 23;
 
 function eventOverlapsHour(event: WorkshopCalendarEvent, hourStart: Date): boolean {
-  const hourEnd = addHours(hourStart, 1);
-  return (
-    isBefore(event.startTime, hourEnd) &&
-    (isBefore(hourStart, event.endTime) || isEqual(hourStart, event.endTime))
-  );
+  return hourSlotOverlapsRange(hourStart, event.startTime, event.endTime);
 }
 
 function buildHourSlot(

@@ -1,4 +1,4 @@
-import { addHours, isBefore, isEqual } from "date-fns";
+import { addHours, isBefore } from "date-fns";
 import { WORKSHOP_CONFIG } from "./config";
 
 export type OccupancySlot = {
@@ -13,6 +13,16 @@ export type BookingSlot = {
   endTime: Date;
   persons: number;
 };
+
+/** Halvåbent timeslot [hourStart, hourStart+1) vs. booking [rangeStart, rangeEnd). */
+export function hourSlotOverlapsRange(
+  hourStart: Date,
+  rangeStart: Date,
+  rangeEnd: Date
+): boolean {
+  const hourEnd = addHours(hourStart, 1);
+  return isBefore(rangeStart, hourEnd) && isBefore(hourStart, rangeEnd);
+}
 
 export function getHourSlots(start: Date, hours: number): Date[] {
   const slots: Date[] = [];
@@ -35,10 +45,7 @@ export function calculateOccupancy(
       const bookingStart = booking.startTime;
       const bookingEnd = booking.endTime;
 
-      const hourEnd = addHours(hour, 1);
-      const overlaps =
-        isBefore(bookingStart, hourEnd) &&
-        (isBefore(hour, bookingEnd) || isEqual(hour, bookingEnd));
+      const overlaps = hourSlotOverlapsRange(hour, bookingStart, bookingEnd);
 
       if (overlaps) {
         return sum + booking.persons;
