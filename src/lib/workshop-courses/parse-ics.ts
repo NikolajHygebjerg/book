@@ -1,6 +1,6 @@
 import { addWeeks, isBefore, isEqual } from "date-fns";
 import { TZDate } from "@date-fns/tz";
-import { WORKSHOP_TIMEZONE } from "../booking-slots";
+import { parseLocalIsoInWorkshopZone, WORKSHOP_TIMEZONE } from "../booking-slots";
 
 export type ParsedIcsEvent = {
   title: string;
@@ -70,6 +70,9 @@ function parseIcsDateValue(value: string, params: Record<string, string> = {}): 
 
   if (/^\d{8}T\d{6}$/.test(trimmed)) {
     const iso = `${trimmed.slice(0, 4)}-${trimmed.slice(4, 6)}-${trimmed.slice(6, 8)}T${trimmed.slice(9, 11)}:${trimmed.slice(11, 13)}:${trimmed.slice(13, 15)}`;
+    if (tzid === WORKSHOP_TIMEZONE) {
+      return parseLocalIsoInWorkshopZone(iso);
+    }
     if (tzid) {
       return new Date(new TZDate(iso, tzid).getTime());
     }
@@ -78,6 +81,9 @@ function parseIcsDateValue(value: string, params: Record<string, string> = {}): 
 
   if (/^\d{8}$/.test(trimmed)) {
     const iso = `${trimmed.slice(0, 4)}-${trimmed.slice(4, 6)}-${trimmed.slice(6, 8)}T00:00:00`;
+    if (tzid === WORKSHOP_TIMEZONE) {
+      return parseLocalIsoInWorkshopZone(iso);
+    }
     if (tzid) {
       return new Date(new TZDate(iso, tzid).getTime());
     }

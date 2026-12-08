@@ -28,8 +28,39 @@ export function getTodayDateInputValue(): string {
   return toDateInputValue(new Date());
 }
 
+/** Wall-clock dato/tid i værkstedets tidszone — uafhængig af serverens TZ (fx UTC på Vercel). */
+export function wallClockToWorkshopDate(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+  second = 0
+): Date {
+  return new Date(
+    new TZDate(year, month - 1, day, hour, minute, second, 0, WORKSHOP_TIMEZONE).getTime()
+  );
+}
+
+/** ISO uden Z (fx fra ICS) som værksteds-lokal tid. */
+export function parseLocalIsoInWorkshopZone(isoDateTime: string): Date {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(isoDateTime);
+  if (!match) {
+    throw new Error(`Ugyldigt lokalt tidspunkt: ${isoDateTime}`);
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hour = Number(match[4]);
+  const minute = Number(match[5]);
+  const second = match[6] ? Number(match[6]) : 0;
+  return wallClockToWorkshopDate(year, month, day, hour, minute, second);
+}
+
 export function parseBookingDateTime(date: string, time: string): Date {
-  return new Date(new TZDate(`${date}T${time}:00`, WORKSHOP_TIMEZONE).getTime());
+  const [year, month, day] = date.split("-").map((part) => Number(part));
+  const [hour, minute = 0] = time.split(":").map((part) => Number(part));
+  return wallClockToWorkshopDate(year, month, day, hour, minute, 0);
 }
 
 /** Kun HH:00 — fx "21:00" ja, "21:17" nej */
