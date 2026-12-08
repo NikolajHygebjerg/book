@@ -68,7 +68,7 @@ export function PromoSubscriptionClient({
       </button>
 
       <p className="mt-4 text-center text-sm text-stone-500">
-        <Link href="/min-side/abonnement" className="text-brand hover:underline">
+        <Link href="/min-side#abonnement" className="text-brand hover:underline">
           Tilbage til abonnement
         </Link>
       </p>

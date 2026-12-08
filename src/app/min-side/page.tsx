@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { requireSessionUserId } from "@/lib/session-user";
+import { getSubscriptionOverviewForUser } from "@/lib/subscription-overview-data";
+import { SubscriptionOverview } from "@/components/subscription/subscription-overview";
 import { UserDashboard } from "@/components/user/user-dashboard";
 
 export default async function MinSidePage() {
@@ -11,7 +12,9 @@ export default async function MinSidePage() {
 
   const userId = await requireSessionUserId(session);
 
-  const user = await db.user.findUnique({
+  const [subscriptionOverview, user] = await Promise.all([
+    getSubscriptionOverviewForUser(userId),
+    db.user.findUnique({
     where: { id: userId },
     select: {
       id: true,
@@ -40,25 +43,27 @@ export default async function MinSidePage() {
         },
       },
     },
-  });
+  }),
+  ]);
 
   if (!user) redirect("/");
 
   return (
     <div className="px-4 py-12">
       <div className="mx-auto max-w-2xl">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-2xl font-bold text-stone-900">Min side</h1>
-            <p className="text-stone-500">Administrer din profil og bookinger</p>
-          </div>
-          <Link
-            href="/min-side/abonnement"
-            className="rounded-xl border border-brand-light bg-brand-light px-4 py-2 text-sm text-brand-dark hover:bg-brand-light transition-colors"
-          >
-            Abonnement
-          </Link>
+        <div className="mb-8">
+          <h1 className="text-2xl font-bold text-stone-900">Min side</h1>
+          <p className="text-stone-500">Abonnement, profil og bookinger</p>
         </div>
+        <SubscriptionOverview
+          activePlan={subscriptionOverview.activePlan}
+          planName={subscriptionOverview.planName}
+          hoursUsed={subscriptionOverview.hoursUsed}
+          hoursAvailable={subscriptionOverview.hoursAvailable}
+          monthlyLimit={subscriptionOverview.monthlyLimit}
+          cancelAtPeriodEnd={subscriptionOverview.cancelAtPeriodEnd}
+          currentPeriodEnd={subscriptionOverview.currentPeriodEnd}
+        />
         <UserDashboard
           initialUser={{
             ...user,

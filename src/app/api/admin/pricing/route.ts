@@ -68,7 +68,7 @@ export async function PATCH(request: Request) {
 
     revalidatePath("/book");
     revalidatePath("/abonnement");
-    revalidatePath("/min-side/abonnement");
+    revalidatePath("/min-side");
     revalidatePath("/admin");
 
     return NextResponse.json(pricing);

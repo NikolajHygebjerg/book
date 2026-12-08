@@ -91,7 +91,7 @@ export async function GET(request: Request, { params }: RouteParams) {
     const returnUrl =
       checkout.bookingId && checkout.upgradeFromBooking
         ? `${appUrl}/booking/bekraeftelse?booking=${checkout.bookingId}&upgraded=true`
-        : `${appUrl}/min-side/abonnement?success=true`;
+        : `${appUrl}/min-side?success=true`;
 
     return NextResponse.json({
       kind: checkout.kind,
@@ -110,7 +110,7 @@ export async function GET(request: Request, { params }: RouteParams) {
       returnUrl,
       cancelUrl: checkout.bookingId
         ? `${appUrl}/book?cancelled=true`
-        : `${appUrl}/min-side/abonnement?cancelled=true`,
+        : `${appUrl}/min-side?cancelled=true`,
     });
   }
 

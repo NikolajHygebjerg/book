@@ -60,7 +60,7 @@ export async function POST(request: Request) {
       if (existing.stripeSubscriptionId && existing.stripeCustomerId) {
         const stripeSession = await getStripe().billingPortal.sessions.create({
           customer: existing.stripeCustomerId,
-          return_url: `${process.env.NEXTAUTH_URL}/min-side/abonnement`,
+          return_url: `${process.env.NEXTAUTH_URL}/min-side`,
         });
         return NextResponse.json({ portalUrl: stripeSession.url });
       }
@@ -113,8 +113,8 @@ export async function POST(request: Request) {
         userId: session.user.id,
         plan,
       },
-      success_url: `${process.env.NEXTAUTH_URL}/min-side/abonnement?success=true`,
-      cancel_url: `${process.env.NEXTAUTH_URL}/min-side/abonnement?cancelled=true`,
+      success_url: `${process.env.NEXTAUTH_URL}/min-side?success=true`,
+      cancel_url: `${process.env.NEXTAUTH_URL}/min-side?cancelled=true`,
     });
 
     return NextResponse.json({ checkoutUrl: stripeSession.url });

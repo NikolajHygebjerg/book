@@ -30,7 +30,7 @@ export function SubscriptionLanding({
   isLoggedIn: boolean;
   pricing: PricingSettings;
 }) {
-  const ctaHref = isLoggedIn ? "/min-side/abonnement" : "/";
+  const ctaHref = isLoggedIn ? "/min-side#abonnement" : "/";
   const ctaLabel = isLoggedIn ? "Vælg abonnement" : "Opret konto og kom i gang";
 
   return (
