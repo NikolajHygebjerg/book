@@ -11,9 +11,15 @@ export async function Header() {
   return (
     <header className="border-b border-stone-100 bg-white sticky top-0 z-50">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-        <Logo size="sm" priority />
+        <Logo size="sm" priority href={session ? "/book" : "/"} />
 
         <nav className="flex items-center gap-4 text-sm">
+          <Link
+            href="/book"
+            className="text-stone-600 hover:text-stone-900 transition-colors font-medium"
+          >
+            Book
+          </Link>
           <Link
             href="/abonnement"
             className="text-stone-600 hover:text-stone-900 transition-colors font-medium"
