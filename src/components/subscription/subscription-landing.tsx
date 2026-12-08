@@ -38,12 +38,12 @@ export function SubscriptionLanding({
           Abonnement
         </p>
         <h1 className="text-3xl font-bold text-stone-900 sm:text-4xl">
-          Kom oftere i værkstedet — og spar på timerne
+          Køb abonnement og betal kun 16-20 kr/time
         </h1>
         <p className="mt-4 text-stone-600 text-lg">
-          Med et abonnement får du faste timer hver måned i keramikværkstedet. Book når det
-          passer dig (når der ikke er kurser i værkstedet), og betal kun for det, abonnementet
-          ikke dækker.
+          Med et abonnement får du et fast antal timer gratis hver måned i keramikværkstedet. Book
+          når det passer dig (når der ikke er kurser i værkstedet), og betal kun for de timer du
+          bruger udover abonnementet.
         </p>
         <SubscriptionIntroOfferNotice className="mt-4 max-w-xl mx-auto" />
       </section>
