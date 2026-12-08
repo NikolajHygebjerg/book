@@ -267,10 +267,6 @@ export function WorkshopCalendar() {
             </div>
           ) : null}
         </div>
-        <p className="mt-2 text-xs text-stone-500 max-w-6xl mx-auto">
-          Klokkeslæt står på linjerne — feltet mellem to linjer er den time (fx mellem 11:00 og 12:00
-          er det 11–12).
-        </p>
 
         <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Opret kursus">
           <p className="mb-4 text-sm text-stone-500">
