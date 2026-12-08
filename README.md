@@ -70,7 +70,7 @@ Se **[DEPLOYMENT.md](./DEPLOYMENT.md)** for opsætning af automatisk deploy til 
 | | Pris |
 |---|---|
 | Timepris | 30 kr |
-| Drejeskive | 50 kr/time ekstra |
+| Drejeskive (reservation) | 10 kr/time |
 | Basis abonnement | 299 kr/md (5 t/uge) |
 | Plus abonnement | 599 kr/md (15 t/uge) |
 | Ubegrænset | 999 kr/md |

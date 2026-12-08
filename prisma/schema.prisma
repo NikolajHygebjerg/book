@@ -203,7 +203,7 @@ model Payment {
 
 model PricingConfig {
   id                     String   @id @default("default")
-  potteryWheelPerHourOre Int      @default(5000)
+  potteryWheelPerHourOre Int      @default(1000)
   updatedAt              DateTime @updatedAt
 }
 

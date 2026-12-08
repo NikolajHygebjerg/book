@@ -31,7 +31,7 @@ export function isValidBookingHours(hours: number): hours is BookingHourOption {
 /** Priser i øre (1 DKK = 100 øre) */
 export const PRICING = {
   hourlyRateOre: 3000, // 30 kr/time
-  potteryWheelPerHourOre: 5000, // 50 kr/time ekstra
+  potteryWheelPerHourOre: 1000, // 10 kr/time pr. reserveret drejeskive
   subscriptions: {
     BASIS: {
       name: "Basis",
