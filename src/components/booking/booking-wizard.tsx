@@ -79,6 +79,7 @@ export function BookingWizard({
   const [canBook, setCanBook] = useState(true);
   const [startTimeOptions, setStartTimeOptions] = useState<StartTimeAvailability[]>([]);
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const [potteryStepSkipped, setPotteryStepSkipped] = useState(false);
 
   useEffect(() => {
     onStepChange?.(step);
@@ -197,9 +198,6 @@ export function BookingWizard({
   }, [startTime, hours, persons]);
 
   const handleNext = async () => {
-    if (step === 3) {
-      await fetchOccupancy();
-    }
     if (step === 4 && startTime && endTime) {
       const validationError = validatePotteryWheelDrafts(
         potteryWheelReservations,
@@ -213,11 +211,55 @@ export function BookingWizard({
         return;
       }
       setPotteryWheelError("");
+      await fetchOccupancy();
     }
     if (step < 6) setStep((s) => (s + 1) as Step);
   };
 
+  const handleBookTime = async () => {
+    if (!startTime) return;
+    setPotteryStepSkipped(true);
+    setLoading(true);
+    setError("");
+
+    try {
+      const params = new URLSearchParams({
+        startTime: startTime.toISOString(),
+        hours: String(hours),
+        persons: String(persons),
+      });
+      const res = await fetch(`/api/bookings?${params}`);
+      const data = await res.json();
+
+      setOccupancy(data.occupancy ?? []);
+      const ok = data.canBook ?? false;
+      setCanBook(ok);
+
+      if (!ok) {
+        setError(data.reason ?? "Ikke nok plads");
+        return;
+      }
+
+      setStep(5);
+    } catch {
+      setError("Kunne ikke hente belægning");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleReservePotteryWheel = () => {
+    if (!date || !time) return;
+    setPotteryStepSkipped(false);
+    setPotteryWheelError("");
+    setStep(4);
+  };
+
   const handleBack = () => {
+    if (step === 5 && potteryStepSkipped) {
+      setStep(3);
+      return;
+    }
     if (step > 1) setStep((s) => (s - 1) as Step);
   };
 
@@ -620,7 +662,38 @@ export function BookingWizard({
           <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
         )}
 
-        {step !== 5 && (
+        {step !== 5 && step === 3 && (
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <button
+              onClick={handleBack}
+              className="flex items-center gap-1 rounded-xl px-4 py-2 text-stone-600 hover:bg-stone-50 transition-colors self-start"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              Tilbage
+            </button>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <button
+                type="button"
+                onClick={handleReservePotteryWheel}
+                disabled={!date || !time || loading}
+                className="rounded-xl border border-stone-200 px-5 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-50 transition-colors"
+              >
+                Reservér drejeskive
+              </button>
+              <button
+                type="button"
+                onClick={handleBookTime}
+                disabled={!date || !time || loading}
+                className="flex items-center justify-center gap-1 rounded-xl bg-brand px-6 py-2 font-medium text-white hover:bg-brand-dark disabled:opacity-50 transition-colors"
+              >
+                {loading ? "Tjekker plads…" : "Book tid"}
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step !== 5 && step !== 3 && (
           <div className="mt-6 flex justify-between">
             {step > 1 ? (
               <button
@@ -636,7 +709,6 @@ export function BookingWizard({
 
             <button
               onClick={handleNext}
-              disabled={step === 3 && (!date || !time)}
               className="flex items-center gap-1 rounded-xl bg-brand px-6 py-2 font-medium text-white hover:bg-brand-dark disabled:opacity-50 transition-colors"
             >
               Næste
