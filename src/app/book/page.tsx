@@ -4,6 +4,7 @@ import { BookPageClient } from "@/components/booking/book-page-client";
 import { getActiveSubscription, getAvailableSubscriptionHours } from "@/lib/subscription";
 import { getPricingSettings } from "@/lib/pricing-settings";
 import { SubscriptionPlanKey } from "@/lib/config";
+import { isEmployeeUnlimitedPlan } from "@/lib/promo-subscription";
 
 export default async function BookPage() {
   const session = await auth();
@@ -14,14 +15,17 @@ export default async function BookPage() {
     getPricingSettings(),
     getActiveSubscription(session.user.id),
   ]);
-  const available = subscriptionHours === Infinity ? 999 : subscriptionHours;
+  const unlimited =
+    subscriptionHours === Infinity ||
+    (subscription && isEmployeeUnlimitedPlan(subscription.plan));
+  const available = unlimited ? 999 : subscriptionHours;
 
   return (
     <BookPageClient
       userName={session.user.name ?? ""}
       subscriptionHoursAvailable={available}
       hasActiveSubscription={!!subscription}
-      hasUnlimitedSubscription={subscriptionHours === Infinity}
+      hasUnlimitedSubscription={unlimited}
       currentSubscriptionPlan={
         subscription ? (subscription.plan as SubscriptionPlanKey) : null
       }

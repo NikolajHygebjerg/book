@@ -39,7 +39,7 @@ export function BookPageClient({
           )}
           {hasUnlimitedSubscription && (
             <p className="mt-2 text-sm text-brand bg-brand-light rounded-full inline-block px-4 py-1">
-              Du har et abonnement med mange timer — medgæster betaler fuld pris
+              Ubegrænset abonnementstimer — medgæster betaler fuld pris
             </p>
           )}
         </div>

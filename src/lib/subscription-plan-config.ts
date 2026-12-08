@@ -27,6 +27,16 @@ export async function getPlanPricingInfo(
     };
   }
 
+  if (plan === PROMO_PLAN) {
+    const row = await db.subscriptionPlanConfig.findUnique({ where: { plan } });
+    return {
+      name: row?.name ?? "Ansat",
+      description: row?.description ?? "Ubegrænset timer — kun til ansatte via invitation",
+      monthlyPriceOre: row?.monthlyPriceOre ?? 100,
+      hoursPerMonth: "unlimited",
+    };
+  }
+
   const row = await db.subscriptionPlanConfig.findUnique({ where: { plan } });
   if (!row) return null;
 

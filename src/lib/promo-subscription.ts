@@ -1,11 +1,12 @@
 import { timingSafeEqual } from "crypto";
 import { SubscriptionPlan } from "@/generated/prisma/client";
-import { db } from "@/lib/db";
-import { getPricingSettings } from "@/lib/pricing-settings";
-import { getSubscriptionMonthlyLimit } from "@/lib/pricing";
-import { SubscriptionPlanKey } from "@/lib/config";
 
 export const PROMO_PLAN: SubscriptionPlan = "KAMPAGNE";
+
+/** Ansat/kampagne-abonnement er altid ubegrænset i booking-appen. */
+export function isEmployeeUnlimitedPlan(plan: SubscriptionPlan): boolean {
+  return plan === PROMO_PLAN;
+}
 
 function promoAccessSecret(): string | null {
   const secret = process.env.SUBSCRIPTION_PROMO_ACCESS_KEY?.trim();
@@ -31,15 +32,5 @@ export function isValidPromoAccessKey(candidate: string | null | undefined): boo
 }
 
 export async function getPromoPlanMonthlyLimitHours(): Promise<number> {
-  const settings = await getPricingSettings();
-  const key = PROMO_PLAN as SubscriptionPlanKey;
-  if (settings.subscriptions[key]) {
-    return getSubscriptionMonthlyLimit(key, settings);
-  }
-
-  const row = await db.subscriptionPlanConfig.findUnique({
-    where: { plan: PROMO_PLAN },
-  });
-  if (!row) return Infinity;
-  return row.hoursPerMonth === 0 ? Infinity : row.hoursPerMonth;
+  return Infinity;
 }

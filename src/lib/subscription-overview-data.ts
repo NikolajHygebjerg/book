@@ -7,7 +7,7 @@ import {
 import { getPricingSettings } from "@/lib/pricing-settings";
 import { getSubscriptionMonthlyLimit } from "@/lib/pricing";
 import { SubscriptionPlanKey } from "@/lib/config";
-import { PROMO_PLAN, getPromoPlanMonthlyLimitHours } from "@/lib/promo-subscription";
+import { PROMO_PLAN } from "@/lib/promo-subscription";
 
 export async function getSubscriptionOverviewForUser(userId: string) {
   const [subscription, hoursUsed, hoursAvailable, pricing] = await Promise.all([
@@ -25,8 +25,7 @@ export async function getSubscriptionOverviewForUser(userId: string) {
     planName = planInfo?.name ?? subscription.plan;
 
     if (subscription.plan === PROMO_PLAN) {
-      const promoHours = await getPromoPlanMonthlyLimitHours();
-      monthlyLimit = promoHours === Infinity ? "unlimited" : promoHours;
+      monthlyLimit = "unlimited";
     } else {
       const limit = getSubscriptionMonthlyLimit(
         subscription.plan as SubscriptionPlanKey,
