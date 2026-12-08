@@ -59,10 +59,11 @@ Til lokal udvikling kan SMTP fra cPanel bruges i `.env`:
 | `SMTP_PASS` | Adgangskode til mailkontoen |
 | `EMAIL_FROM` | `Begejstring <booking@begejstring.dk>` |
 
-5. Kør database migration én gang:
+5. Kør database migration én gang (Neon: brug **direct** URL uden `-pooler` i hostnavnet):
    ```bash
-   DATABASE_URL="din-prod-url" npx prisma migrate deploy
+   DATABASE_URL="$DATABASE_URL_UNPOOLED" npm run db:migrate:deploy
    ```
+   Brug **ikke** `prisma migrate dev` mod produktions-Neon — det giver ofte P1002 (advisory lock timeout) pga. shadow DB og pooler.
 
 ### 3. Tilføj subdomæne i Vercel
 
@@ -94,7 +95,7 @@ Når disse variabler er sat på Vercel, sendes kunder til WooCommerce-kurven i s
 | `WOOCOMMERCE_PRODUCT_ID_BASIS` / `_PLUS` / `_UNLIMITED` | Abonnementsprodukt-ID’er |
 | `WOOCOMMERCE_MY_ACCOUNT_SUBSCRIPTIONS_PATH` | Fx `/min-konto/abonnementer/` |
 
-1. Kør migration: `DATABASE_URL="..." npx prisma migrate deploy`
+1. Kør migration: `DATABASE_URL="$DATABASE_URL_UNPOOLED" npm run db:migrate:deploy`
 2. Installér WordPress-pluginet fra mappen `wordpress/begejstring-checkout/` (se README derinde).
 3. Opret WooCommerce-produkter (booking + månedlige abonnementer via Dandomain).
 4. Test: opret booking → redirect til kurv → betal → booking status `CONFIRMED` i appen.
