@@ -41,10 +41,27 @@ function slotTone(occupied: number): string {
   return "bg-brand-light/60 text-stone-800";
 }
 
-function HourCell({ slot }: { slot: CalendarDay["hours"][number] }) {
+function slotTimeRangeLabel(hour: number): string {
+  const start = `${hour.toString().padStart(2, "0")}:00`;
+  const end = `${(hour + 1).toString().padStart(2, "0")}:00`;
+  return `${start}–${end}`;
+}
+
+function HourCell({
+  slot,
+  hour,
+}: {
+  slot: CalendarDay["hours"][number];
+  hour: number;
+}) {
+  const rangeLabel = slotTimeRangeLabel(hour);
+
   if (slot.occupied === 0) {
     return (
-      <div className="min-h-[3.25rem] border-t border-stone-100 px-1 py-1 text-xs text-stone-300">
+      <div
+        className="min-h-[3.25rem] px-1 py-1 text-xs text-stone-300"
+        title={rangeLabel}
+      >
         ·
       </div>
     );
@@ -52,8 +69,8 @@ function HourCell({ slot }: { slot: CalendarDay["hours"][number] }) {
 
   return (
     <div
-      className={`min-h-[3.25rem] border-t border-stone-100 px-1.5 py-1 text-xs ${slotTone(slot.occupied)}`}
-      title={`${slot.occupied}/${WORKSHOP_CONFIG.maxCapacity} personer`}
+      className={`min-h-[3.25rem] px-1.5 py-1 text-xs ${slotTone(slot.occupied)}`}
+      title={`${rangeLabel} · ${slot.occupied}/${WORKSHOP_CONFIG.maxCapacity} personer`}
     >
       <div className="font-semibold tabular-nums">{slot.occupied}</div>
       <ul className="mt-0.5 space-y-0.5 leading-tight">
@@ -200,7 +217,7 @@ export function WorkshopCalendar() {
                 className="grid border-b border-stone-200 bg-stone-50"
                 style={{ gridTemplateColumns: `4rem repeat(${grid.days.length}, minmax(6rem, 1fr))` }}
               >
-                <div className="px-2 py-3 text-xs font-medium text-stone-500">Time</div>
+                <div className="px-2 py-3 text-xs font-medium text-stone-500">Kl.</div>
                 {grid.days.map((day) => (
                   <div key={day.date} className="px-2 py-3 text-center">
                     <div className="text-xs uppercase text-stone-500">{day.weekdayLabel}</div>
@@ -212,27 +229,48 @@ export function WorkshopCalendar() {
               {displayHours.map((hour) => (
                 <div
                   key={hour}
-                  className="grid"
+                  className="grid border-t border-stone-200"
                   style={{
                     gridTemplateColumns: `4rem repeat(${grid.days.length}, minmax(6rem, 1fr))`,
                   }}
                 >
-                  <div className="border-t border-stone-100 px-2 py-2 text-xs font-medium text-stone-500 tabular-nums">
-                    {hour.toString().padStart(2, "0")}:00
+                  <div className="relative min-h-[3.25rem] px-2">
+                    <span className="absolute left-2 top-0 -translate-y-1/2 bg-white px-1 text-xs font-medium text-stone-500 tabular-nums">
+                      {hour.toString().padStart(2, "0")}:00
+                    </span>
                   </div>
                   {grid.days.map((day) => {
                     const slot = day.hours[hour - CALENDAR_DISPLAY_HOUR_START];
                     return (
                       <div key={`${day.date}-${hour}`}>
-                        {slot ? <HourCell slot={slot} /> : null}
+                        {slot ? <HourCell slot={slot} hour={hour} /> : null}
                       </div>
                     );
                   })}
                 </div>
               ))}
+              <div
+                className="grid border-t border-stone-200"
+                style={{
+                  gridTemplateColumns: `4rem repeat(${grid.days.length}, minmax(6rem, 1fr))`,
+                }}
+              >
+                <div className="relative px-2 pb-1">
+                  <span className="absolute left-2 top-0 -translate-y-1/2 bg-white px-1 text-xs font-medium text-stone-500 tabular-nums">
+                    {CALENDAR_DISPLAY_HOUR_END.toString().padStart(2, "0")}:00
+                  </span>
+                </div>
+                {grid.days.map((day) => (
+                  <div key={`${day.date}-end`} className="h-2" aria-hidden />
+                ))}
+              </div>
             </div>
           ) : null}
         </div>
+        <p className="mt-2 text-xs text-stone-500 max-w-6xl mx-auto">
+          Klokkeslæt står på linjerne — feltet mellem to linjer er den time (fx mellem 11:00 og 12:00
+          er det 11–12).
+        </p>
 
         <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Opret kursus">
           <p className="mb-4 text-sm text-stone-500">
