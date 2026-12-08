@@ -360,7 +360,7 @@ export function BookingWizard({
           <div className="space-y-4">
             <h2 className="text-xl font-semibold text-stone-900">Hvor mange timer vil du booke?</h2>
             <p className="text-stone-500 text-sm">
-              Vælg 1–6 timer, 12 timer eller et helt døgn.
+              Vælg 1–6 timer eller 12 timer.
             </p>
             <div className="grid grid-cols-4 sm:grid-cols-4 gap-2">
               {WORKSHOP_CONFIG.bookingHourOptions.map((h) => (

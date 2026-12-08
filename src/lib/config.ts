@@ -1,9 +1,9 @@
 export const WORKSHOP_CONFIG = {
   maxCapacity: 10,
   minHours: 1,
-  maxHours: 24,
+  maxHours: 12,
   /** Tilladte bookingvarigheder i timer */
-  bookingHourOptions: [1, 2, 3, 4, 5, 6, 12, 24] as const,
+  bookingHourOptions: [1, 2, 3, 4, 5, 6, 12] as const,
   minPersons: 1,
   maxPersons: 10,
   /** Faste drejeskiver i værkstedet (nr. 1–7) */
