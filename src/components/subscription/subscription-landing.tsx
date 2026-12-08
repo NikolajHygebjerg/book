@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import { SubscriptionPlanKey } from "@/lib/config";
 import { PricingSettings } from "@/lib/pricing-settings";
 import { SubscriptionPlanPrice } from "@/components/subscription/subscription-plan-price";
+import { SubscriptionPlanChooseButton } from "@/components/subscription/subscription-plan-choose-button";
 import {
   SubscriptionIntroOfferBadge,
   SubscriptionIntroOfferNotice,
@@ -30,9 +31,6 @@ export function SubscriptionLanding({
   isLoggedIn: boolean;
   pricing: PricingSettings;
 }) {
-  const ctaHref = isLoggedIn ? "/min-side#abonnement" : "/";
-  const ctaLabel = isLoggedIn ? "Vælg abonnement" : "Opret konto og kom i gang";
-
   return (
     <div className="space-y-12">
       <section className="text-center max-w-2xl mx-auto">
@@ -84,6 +82,12 @@ export function SubscriptionLanding({
                   Book døgnet rundt (når der ikke er kurser i værkstedet)
                 </li>
               </ul>
+              <SubscriptionPlanChooseButton
+                planKey={key}
+                planName={plan.name}
+                isLoggedIn={isLoggedIn}
+                highlight={highlight}
+              />
               </div>
             </div>
           );
@@ -102,22 +106,14 @@ export function SubscriptionLanding({
         </ul>
       </section>
 
-      <div className="text-center">
-        <Link
-          href={ctaHref}
-          className="inline-flex rounded-full bg-brand px-8 py-3 font-medium text-white hover:bg-brand-dark transition-colors"
-        >
-          {ctaLabel}
-        </Link>
-        {!isLoggedIn && (
-          <p className="mt-3 text-sm text-stone-500">
-            Har du allerede en konto?{" "}
-            <Link href="/" className="text-brand hover:text-brand-dark">
-              Log ind på forsiden
-            </Link>
-          </p>
-        )}
-      </div>
+      {!isLoggedIn && (
+        <p className="text-center text-sm text-stone-500">
+          Har du allerede en konto?{" "}
+          <Link href="/" className="text-brand hover:text-brand-dark">
+            Log ind på forsiden
+          </Link>
+        </p>
+      )}
     </div>
   );
 }
