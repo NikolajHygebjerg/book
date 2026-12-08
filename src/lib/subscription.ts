@@ -4,11 +4,7 @@ import { db } from "./db";
 import { getSubscriptionMonthlyLimit } from "./pricing";
 import { getPricingSettings } from "./pricing-settings";
 import { SubscriptionPlanKey } from "./config";
-import {
-  PROMO_PLAN,
-  getPromoPlanMonthlyLimitHours,
-  isEmployeeUnlimitedPlan,
-} from "./promo-subscription";
+import { isEmployeeUnlimitedPlan } from "./promo-subscription";
 
 export function getMonthStart(date: Date = new Date()): Date {
   return startOfMonth(date);
@@ -44,12 +40,11 @@ export async function getAvailableSubscriptionHours(userId: string): Promise<num
     return Infinity;
   }
 
-  const plan = subscription.plan;
   const settings = await getPricingSettings();
-  const monthlyLimit =
-    plan === PROMO_PLAN
-      ? await getPromoPlanMonthlyLimitHours()
-      : getSubscriptionMonthlyLimit(plan as SubscriptionPlanKey, settings);
+  const monthlyLimit = getSubscriptionMonthlyLimit(
+    subscription.plan as SubscriptionPlanKey,
+    settings
+  );
 
   if (monthlyLimit === Infinity) return Infinity;
 

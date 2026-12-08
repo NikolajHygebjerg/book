@@ -25,7 +25,7 @@ export default async function BookPage() {
       userName={session.user.name ?? ""}
       subscriptionHoursAvailable={available}
       hasActiveSubscription={!!subscription}
-      hasUnlimitedSubscription={unlimited}
+      hasUnlimitedSubscription={Boolean(unlimited)}
       currentSubscriptionPlan={
         subscription ? (subscription.plan as SubscriptionPlanKey) : null
       }
