@@ -182,6 +182,25 @@ add_action('template_redirect', function () {
     $product_id = (int) $payload['wooProductId'];
     $amount_dkk = isset($payload['amountDkk']) ? (float) $payload['amountDkk'] : 0.0;
 
+    $product = function_exists('wc_get_product') ? wc_get_product($product_id) : null;
+    if (!$product || !is_object($product)) {
+        wp_die(
+            sprintf(
+                'Booking-produktet (ID %d) findes ikke i WooCommerce. Sæt WOOCOMMERCE_PRODUCT_ID_BOOKING på Vercel til et simpelt, virtuelt produkt (fx «aftale») og genudgiv.',
+                $product_id
+            )
+        );
+    }
+    if (!$product->is_purchasable()) {
+        wp_die(
+            sprintf(
+                'Booking-produktet «%s» (ID %d) kan ikke købes. Brug et simpelt virtuelt produkt — ikke et abonnementsprodukt. Tjek status «Udgivet» og at det er på lager.',
+                esc_html($product->get_name()),
+                $product_id
+            )
+        );
+    }
+
     $cart_item_data = [
         'begejstring_checkout_token' => (string) ($payload['checkoutToken'] ?? $token),
         'begejstring_kind' => (string) ($payload['kind'] ?? ''),
@@ -192,7 +211,13 @@ add_action('template_redirect', function () {
 
     $added = WC()->cart->add_to_cart($product_id, 1, 0, [], $cart_item_data);
     if (!$added) {
-        wp_die('Produktet kunne ikke tilføjes til kurven. Tjek produkt-ID i WooCommerce.');
+        wp_die(
+            sprintf(
+                'Produktet «%s» (ID %d) kunne ikke lægges i kurven. Bekræft WOOCOMMERCE_PRODUCT_ID_BOOKING på Vercel og at produktet er simpelt/virtuelt (alle betalte bookinger — også kun ekstra timer — bruger samme produkt-ID).',
+                esc_html($product->get_name()),
+                $product_id
+            )
+        );
     }
 
   if (!empty($payload['userEmail']) && WC()->session) {

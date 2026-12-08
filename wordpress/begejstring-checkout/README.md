@@ -16,12 +16,12 @@ Opret disse produkter i WooCommerce og notér produkt-ID (synligt i URL ved redi
 
 | Formål | Env på Vercel |
 |--------|----------------|
-| Enkelt booking (dynamisk pris i kurv) | `WOOCOMMERCE_PRODUCT_ID_BOOKING` |
+| Alle betalte bookinger — hel betaling **eller** kun ekstra timer ud over abonnement (dynamisk pris i kurv) | `WOOCOMMERCE_PRODUCT_ID_BOOKING` |
 | Abonnement Basis | `WOOCOMMERCE_PRODUCT_ID_BASIS` |
 | Abonnement Plus | `WOOCOMMERCE_PRODUCT_ID_PLUS` |
 | Abonnement Unlimited | `WOOCOMMERCE_PRODUCT_ID_UNLIMITED` |
 
-- **Booking-produkt:** simpelt virtuelt produkt med fast basispris 0 kr. — plugin sætter den rigtige pris i kurven.
+- **Booking-produkt** (fx navngivet «aftale» i WooCommerce): **simpelt** virtuelt produkt (ikke abonnement), udgivet, på lager. Basispris 0 kr. er fint — plugin sætter den rigtige pris i kurven. Der er **ikke** et separat produkt-ID til «1 time ekstra»; samme ID som for en hel booking.
 - **Abonnementsprodukter:** opret som abonnementsprodukter via Dandomain/Woo Subscriptions med månedlig pris der matcher booking-appen.
 
 ## Flow
