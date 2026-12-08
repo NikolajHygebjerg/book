@@ -1,18 +1,21 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
+import { requireSessionUserId } from "@/lib/session-user";
 import { SubscriptionManager } from "@/components/subscription/subscription-manager";
 import { getActiveSubscription, getMonthlyHoursUsed, getAvailableSubscriptionHours } from "@/lib/subscription";
 import { getPricingSettings } from "@/lib/pricing-settings";
 
 export default async function AbonnementPage() {
   const session = await auth();
-  if (!session) redirect("/login");
+  if (!session) redirect("/");
+
+  const userId = await requireSessionUserId(session);
 
   const [subscription, hoursUsed, hoursAvailable, pricing] = await Promise.all([
-    getActiveSubscription(session.user.id),
-    getMonthlyHoursUsed(session.user.id),
-    getAvailableSubscriptionHours(session.user.id),
+    getActiveSubscription(userId),
+    getMonthlyHoursUsed(userId),
+    getAvailableSubscriptionHours(userId),
     getPricingSettings(),
   ]);
 

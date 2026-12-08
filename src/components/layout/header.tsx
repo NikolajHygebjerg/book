@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { User } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { isAdminSession } from "@/lib/admin";
 import { Logo } from "./logo";
+import { HeaderAccountMenu } from "./header-account-menu";
 
 export async function Header() {
   const session = await auth();
@@ -28,15 +28,7 @@ export async function Header() {
               Admin
             </Link>
           )}
-          {session?.user && (
-            <Link
-              href="/min-side"
-              aria-label="Min side"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-colors"
-            >
-              <User className="h-5 w-5" strokeWidth={1.75} />
-            </Link>
-          )}
+          {session?.user && <HeaderAccountMenu />}
         </nav>
       </div>
     </header>

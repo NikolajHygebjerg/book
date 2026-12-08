@@ -2,14 +2,17 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { requireSessionUserId } from "@/lib/session-user";
 import { UserDashboard } from "@/components/user/user-dashboard";
 
 export default async function MinSidePage() {
   const session = await auth();
-  if (!session) redirect("/login");
+  if (!session) redirect("/");
+
+  const userId = await requireSessionUserId(session);
 
   const user = await db.user.findUnique({
-    where: { id: session.user.id },
+    where: { id: userId },
     select: {
       id: true,
       name: true,
@@ -39,7 +42,7 @@ export default async function MinSidePage() {
     },
   });
 
-  if (!user) redirect("/login");
+  if (!user) redirect("/");
 
   return (
     <div className="px-4 py-12">
