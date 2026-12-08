@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { requireSessionUserId } from "@/lib/session-user";
 import { getSubscriptionOverviewForUser } from "@/lib/subscription-overview-data";
+import { getPricingSettings } from "@/lib/pricing-settings";
 import { SubscriptionOverview } from "@/components/subscription/subscription-overview";
 import { UserDashboard } from "@/components/user/user-dashboard";
 
@@ -12,8 +13,9 @@ export default async function MinSidePage() {
 
   const userId = await requireSessionUserId(session);
 
-  const [subscriptionOverview, user] = await Promise.all([
+  const [subscriptionOverview, pricing, user] = await Promise.all([
     getSubscriptionOverviewForUser(userId),
+    getPricingSettings(),
     db.user.findUnique({
     where: { id: userId },
     select: {
@@ -63,6 +65,7 @@ export default async function MinSidePage() {
           monthlyLimit={subscriptionOverview.monthlyLimit}
           cancelAtPeriodEnd={subscriptionOverview.cancelAtPeriodEnd}
           currentPeriodEnd={subscriptionOverview.currentPeriodEnd}
+          pricing={pricing}
         />
         <UserDashboard
           initialUser={{

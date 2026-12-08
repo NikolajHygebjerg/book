@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { format } from "date-fns";
 import { da } from "date-fns/locale";
+import { isEmployeeUnlimitedPlan } from "@/lib/promo-subscription";
+import { SubscriptionPlan } from "@/generated/prisma/client";
+import { SubscriptionPlanPicker } from "@/components/subscription/subscription-plan-picker";
+import { PricingSettings } from "@/lib/pricing-settings";
 
 export type SubscriptionOverviewProps = {
   activePlan: string | null;
@@ -13,6 +16,7 @@ export type SubscriptionOverviewProps = {
   monthlyLimit: number | "unlimited" | null;
   cancelAtPeriodEnd: boolean;
   currentPeriodEnd: string | null;
+  pricing: PricingSettings;
 };
 
 export function SubscriptionOverview({
@@ -23,11 +27,16 @@ export function SubscriptionOverview({
   monthlyLimit,
   cancelAtPeriodEnd,
   currentPeriodEnd,
+  pricing,
 }: SubscriptionOverviewProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const hasSubscription = Boolean(planName);
+  const isKampagneEmployee =
+    activePlan !== null && isEmployeeUnlimitedPlan(activePlan as SubscriptionPlan);
+  const showPlanPicker = !isKampagneEmployee;
+
   const remainingLabel =
     hoursAvailable === "unlimited"
       ? "Ubegrænset timer tilbage denne måned"
@@ -104,18 +113,12 @@ export function SubscriptionOverview({
               />
             </div>
           )}
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="mt-5">
             <ManageSubscriptionButton
               loading={loading}
               onManage={handleManage}
               label="Administrer abonnement"
             />
-            <Link
-              href="/abonnement"
-              className="rounded-xl border border-brand/30 bg-white px-4 py-2 text-sm text-brand-dark hover:bg-white/90 transition-colors"
-            >
-              Skift plan
-            </Link>
           </div>
         </>
       ) : (
@@ -125,13 +128,15 @@ export function SubscriptionOverview({
           <p className="text-sm text-stone-600 mt-1">
             Bookinger betales per gang, medmindre du tegner abonnement.
           </p>
-          <Link
-            href="/abonnement"
-            className="mt-5 inline-block rounded-xl bg-brand px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-dark transition-colors"
-          >
-            Se abonnementer
-          </Link>
         </>
+      )}
+
+      {showPlanPicker && (
+        <SubscriptionPlanPicker
+          className="mt-6 pt-6 border-t border-brand/20"
+          pricing={pricing}
+          activePlan={hasSubscription ? activePlan : null}
+        />
       )}
 
       {error && (
