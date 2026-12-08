@@ -27,6 +27,14 @@ type OccupancySlot = {
   isFull: boolean;
 };
 
+type StartTimeAvailability = {
+  time: string;
+  occupied: number;
+  available: number;
+  isFull: boolean;
+  canBook: boolean;
+};
+
 type Step = 1 | 2 | 3 | 4 | 5 | 6;
 
 const STEPS = ["Timer", "Personer", "Dato", "Tilvalg", "Oversigt"] as const;
@@ -69,6 +77,8 @@ export function BookingWizard({
   const [upgradeLoading, setUpgradeLoading] = useState(false);
   const [error, setError] = useState("");
   const [canBook, setCanBook] = useState(true);
+  const [startTimeOptions, setStartTimeOptions] = useState<StartTimeAvailability[]>([]);
+  const [availabilityLoading, setAvailabilityLoading] = useState(false);
 
   useEffect(() => {
     onStepChange?.(step);
@@ -77,11 +87,52 @@ export function BookingWizard({
   const selectableHours = date ? getSelectableBookingHours(date) : [];
 
   useEffect(() => {
-    if (!date || selectableHours.length === 0) return;
-    if (!time || !selectableHours.includes(time)) {
-      setTime(selectableHours[0]);
+    if (!date) {
+      setStartTimeOptions([]);
+      return;
     }
-  }, [date, selectableHours, time]);
+
+    let cancelled = false;
+    setAvailabilityLoading(true);
+    setStartTimeOptions([]);
+
+    (async () => {
+      try {
+        const params = new URLSearchParams({
+          date,
+          hours: String(hours),
+          persons: String(persons),
+        });
+        const res = await fetch(`/api/bookings?${params}`);
+        const data = await res.json();
+        if (!cancelled) {
+          setStartTimeOptions(data.startTimes ?? []);
+        }
+      } catch {
+        if (!cancelled) setStartTimeOptions([]);
+      } finally {
+        if (!cancelled) setAvailabilityLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [date, hours, persons]);
+
+  useEffect(() => {
+    if (!date || startTimeOptions.length === 0) return;
+    const current = startTimeOptions.find((slot) => slot.time === time);
+    if (!time || !current) {
+      const firstBookable = startTimeOptions.find((slot) => slot.canBook);
+      setTime((firstBookable ?? startTimeOptions[0])!.time);
+      return;
+    }
+    if (!current.canBook) {
+      const firstBookable = startTimeOptions.find((slot) => slot.canBook);
+      if (firstBookable) setTime(firstBookable.time);
+    }
+  }, [date, startTimeOptions, time]);
 
   const startTime = date && time ? parseBookingDateTime(date, time) : null;
   const endTime = startTime ? addHours(startTime, hours) : null;
@@ -334,22 +385,55 @@ export function BookingWizard({
               </div>
               <div>
                 <label className="block text-sm font-medium text-stone-700 mb-1">Starttid</label>
-                <select
-                  value={time}
-                  disabled={!date || selectableHours.length === 0}
-                  onChange={(e) => setTime(e.target.value)}
-                  className="w-full rounded-xl border border-stone-200 px-4 py-3 text-stone-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light disabled:bg-stone-50"
-                >
-                  {!date && <option value="">Vælg dato først</option>}
-                  {date && selectableHours.length === 0 && (
-                    <option value="">Ingen ledige timer i dag</option>
-                  )}
-                  {selectableHours.map((hour) => (
-                    <option key={hour} value={hour}>
-                      kl. {hour}
-                    </option>
-                  ))}
-                </select>
+                {!date ? (
+                  <p className="rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-500">
+                    Vælg dato først
+                  </p>
+                ) : selectableHours.length === 0 ? (
+                  <p className="rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-500">
+                    Ingen ledige timer i dag
+                  </p>
+                ) : (
+                  <div
+                    className="max-h-56 overflow-y-auto rounded-xl border border-stone-200 divide-y divide-stone-100"
+                    aria-busy={availabilityLoading}
+                  >
+                    {availabilityLoading && startTimeOptions.length === 0 && (
+                      <p className="px-4 py-3 text-sm text-stone-500">Henter ledige tider…</p>
+                    )}
+                    {startTimeOptions.map((slot) => {
+                      const unavailable = !slot.canBook;
+                      const selected = time === slot.time;
+
+                      return (
+                        <button
+                          key={slot.time}
+                          type="button"
+                          disabled={unavailable}
+                          onClick={() => setTime(slot.time)}
+                          className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm transition-colors ${
+                            selected ? "bg-brand-light/50" : "hover:bg-stone-50"
+                          } disabled:cursor-not-allowed disabled:hover:bg-transparent`}
+                        >
+                          <span
+                            className={`font-medium tabular-nums ${
+                              unavailable ? "text-red-600" : "text-stone-900"
+                            }`}
+                          >
+                            kl. {slot.time}
+                          </span>
+                          <span
+                            className={`shrink-0 text-xs tabular-nums ${
+                              unavailable ? "text-red-500" : "text-stone-400"
+                            }`}
+                          >
+                            {slot.isFull ? "Optaget" : `${slot.available} ledige`}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
             {startTime && endTime && (

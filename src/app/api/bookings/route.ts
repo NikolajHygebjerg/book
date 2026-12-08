@@ -12,7 +12,13 @@ import { usesStripeCheckout } from "@/lib/checkout-provider";
 import { getStripe } from "@/lib/stripe";
 import { createWooCheckoutSession } from "@/lib/woocommerce";
 import { findNextAvailableSlot } from "@/lib/find-next-slot";
-import { toDateInputValue, toTimeInputValue, isBookingStartInPast, isWholeHourDate } from "@/lib/booking-slots";
+import {
+  toDateInputValue,
+  toTimeInputValue,
+  isBookingStartInPast,
+  isWholeHourDate,
+} from "@/lib/booking-slots";
+import { getStartTimeAvailabilityForDate } from "@/lib/booking-availability";
 import { WORKSHOP_CONFIG, isValidBookingHours } from "@/lib/config";
 
 import { findPotteryWheelConflicts } from "@/lib/pottery-wheels-db";
@@ -231,10 +237,21 @@ export async function GET(request: Request) {
     });
   }
 
+  const dateParam = searchParams.get("date");
+  if (dateParam) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
+      return NextResponse.json({ error: "Ugyldig dato" }, { status: 400 });
+    }
+
+    const startTimes = await getStartTimeAvailabilityForDate(dateParam, hours, persons);
+
+    return NextResponse.json({ startTimes });
+  }
+
   const startTime = searchParams.get("startTime");
 
   if (!startTime) {
-    return NextResponse.json({ error: "startTime påkrævet" }, { status: 400 });
+    return NextResponse.json({ error: "startTime eller date påkrævet" }, { status: 400 });
   }
 
   const start = new Date(startTime);
