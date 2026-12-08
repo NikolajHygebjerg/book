@@ -56,20 +56,22 @@ export function SubscriptionLanding({
           const { highlight } = PLAN_META[key];
 
           return (
-            <div
-              key={key}
-              className={`rounded-2xl border-2 p-6 flex flex-col ${
-                highlight
-                  ? "border-brand bg-brand-light shadow-sm"
-                  : "border-stone-200 bg-white"
-              }`}
-            >
+            <div key={key} className="flex flex-col h-full">
+              <div className="mb-3 min-h-[1.625rem]">
+                {highlight ? (
+                  <span className="inline-block w-fit rounded-full bg-brand px-3 py-0.5 text-xs font-medium text-white">
+                    Mest populær
+                  </span>
+                ) : null}
+              </div>
+              <div
+                className={`rounded-2xl border-2 p-6 flex flex-col flex-1 ${
+                  highlight
+                    ? "border-brand bg-brand-light shadow-sm"
+                    : "border-stone-200 bg-white"
+                }`}
+              >
               <SubscriptionIntroOfferBadge />
-              {highlight && (
-                <span className="mb-2 inline-block w-fit rounded-full bg-brand px-3 py-0.5 text-xs font-medium text-white">
-                  Mest populær
-                </span>
-              )}
               <h2 className="font-semibold text-stone-900 text-lg">{plan.name}</h2>
               <SubscriptionPlanPrice
                 monthlyPriceOre={plan.monthlyPriceOre}
@@ -82,6 +84,7 @@ export function SubscriptionLanding({
                   Book døgnet rundt (når der ikke er kurser i værkstedet)
                 </li>
               </ul>
+              </div>
             </div>
           );
         })}
