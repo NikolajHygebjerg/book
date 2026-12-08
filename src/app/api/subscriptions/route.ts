@@ -24,22 +24,6 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = await request.json();
-    const parsed = subscribeSchema.safeParse(body);
-
-    if (!parsed.success) {
-      return NextResponse.json({ error: "Ugyldig plan" }, { status: 400 });
-    }
-
-    const plan = parsed.data.plan as SubscriptionPlan;
-    const pricingSettings = await getPricingSettings();
-    const planKey = plan as SubscriptionPlanKey;
-    const planPricing = pricingSettings.subscriptions[planKey];
-
-    if (!planPricing) {
-      return NextResponse.json({ error: "Ukendt abonnement" }, { status: 400 });
-    }
-
     const existing = await db.subscription.findFirst({
       where: {
         userId: session.user.id,
@@ -64,6 +48,27 @@ export async function POST(request: Request) {
         });
         return NextResponse.json({ portalUrl: stripeSession.url });
       }
+
+      return NextResponse.json(
+        { error: "Abonnementet kan ikke administreres her. Kontakt værkstedet." },
+        { status: 400 }
+      );
+    }
+
+    const body = await request.json();
+    const parsed = subscribeSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Ugyldig plan" }, { status: 400 });
+    }
+
+    const plan = parsed.data.plan as SubscriptionPlan;
+    const pricingSettings = await getPricingSettings();
+    const planKey = plan as SubscriptionPlanKey;
+    const planPricing = pricingSettings.subscriptions[planKey];
+
+    if (!planPricing) {
+      return NextResponse.json({ error: "Ukendt abonnement" }, { status: 400 });
     }
 
     if (!usesStripeCheckout()) {
