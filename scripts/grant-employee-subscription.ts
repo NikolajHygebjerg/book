@@ -12,10 +12,12 @@ import { PROMO_PLAN } from "../src/lib/promo-subscription";
 
 neonConfig.webSocketConstructor = require("ws");
 
-const [emailArg] = process.argv.slice(2);
+const [emailArg, nameArg] = process.argv.slice(2);
 
 if (!emailArg) {
-  console.error("Usage: npx tsx scripts/grant-employee-subscription.ts <email>");
+  console.error(
+    "Usage: npx tsx scripts/grant-employee-subscription.ts <email> [fulde navn]"
+  );
   process.exit(1);
 }
 
@@ -30,14 +32,20 @@ async function main() {
   });
 
   const email = emailArg.trim().toLowerCase();
-  const user = await db.user.findFirst({
+  let user = await db.user.findFirst({
     where: { email: { equals: email, mode: "insensitive" } },
     select: { id: true, email: true, name: true },
   });
 
   if (!user) {
-    console.error(`Ingen bruger med email: ${email}`);
-    process.exit(1);
+    const name = nameArg?.trim() || email.split("@")[0] || "Bruger";
+    user = await db.user.create({
+      data: { email, name },
+      select: { id: true, email: true, name: true },
+    });
+    console.log(
+      `Bruger oprettet (${user.email}). Brug «Glemt adgangskode» på book.begejstring.dk for at sætte login.`
+    );
   }
 
   await db.subscription.updateMany({
