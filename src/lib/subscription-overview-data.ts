@@ -26,7 +26,7 @@ export async function getSubscriptionOverviewForUser(userId: string) {
 
     if (subscription.plan === PROMO_PLAN) {
       const promoHours = await getPromoPlanMonthlyLimitHours();
-      monthlyLimit = promoHours;
+      monthlyLimit = promoHours === Infinity ? "unlimited" : promoHours;
     } else {
       const limit = getSubscriptionMonthlyLimit(
         subscription.plan as SubscriptionPlanKey,

@@ -40,6 +40,6 @@ export async function getPromoPlanMonthlyLimitHours(): Promise<number> {
   const row = await db.subscriptionPlanConfig.findUnique({
     where: { plan: PROMO_PLAN },
   });
-  if (!row) return 1;
+  if (!row) return Infinity;
   return row.hoursPerMonth === 0 ? Infinity : row.hoursPerMonth;
 }

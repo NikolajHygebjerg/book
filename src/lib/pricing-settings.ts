@@ -102,9 +102,9 @@ export async function ensurePricingDefaults(): Promise<void> {
     },
     {
       plan: PROMO_PLAN,
-      name: "Kampagne",
-      description: "1 time om måneden — kun via invitation",
-      hoursPerMonth: 1,
+      name: "Ansat",
+      description: "Ubegrænset timer — kun til ansatte via invitation",
+      hoursPerMonth: 0,
       monthlyPriceOre: 100,
       monthlyListPriceOre: null,
     },

@@ -13,7 +13,7 @@ export function PromoSubscriptionClient({
   accessKey: string;
   planName: string;
   monthlyPriceOre: number;
-  hoursPerMonth: number;
+  hoursPerMonth: number | "unlimited";
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -48,7 +48,9 @@ export function PromoSubscriptionClient({
         <span className="text-sm font-normal text-stone-500">/md</span>
       </p>
       <p className="mt-3 text-stone-600">
-        {hoursPerMonth} {hoursPerMonth === 1 ? "time" : "timer"} om måneden i værkstedet.
+        {hoursPerMonth === "unlimited"
+          ? "Ubegrænset timer om måneden i værkstedet."
+          : `${hoursPerMonth} ${hoursPerMonth === 1 ? "time" : "timer"} om måneden i værkstedet.`}
       </p>
       <p className="mt-2 text-sm text-stone-500">
         Denne side er kun til invitation — del ikke linket offentligt.

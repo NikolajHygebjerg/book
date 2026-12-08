@@ -112,8 +112,8 @@ export default async function PromoSubscriptionPage({ searchParams }: PageProps)
     notFound();
   }
 
-  const hours =
-    plan.hoursPerMonth === "unlimited" ? 50 : Math.max(1, plan.hoursPerMonth);
+  const hoursPerMonth =
+    plan.hoursPerMonth === "unlimited" ? ("unlimited" as const) : Math.max(1, plan.hoursPerMonth);
 
   if (!session?.user) {
     const returnPath = `/abonnement/kampagne?nogle=${encodeURIComponent(accessKey)}`;
@@ -137,7 +137,7 @@ export default async function PromoSubscriptionPage({ searchParams }: PageProps)
         accessKey={accessKey}
         planName={plan.name}
         monthlyPriceOre={plan.monthlyPriceOre}
-        hoursPerMonth={hours}
+        hoursPerMonth={hoursPerMonth}
       />
     </div>
   );
