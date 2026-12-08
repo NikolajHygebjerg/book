@@ -10,7 +10,7 @@ export default async function HomePage({
   searchParams: Promise<{ reset?: string }>;
 }) {
   const session = await auth();
-  if (session) redirect("/book");
+  if (session) redirect("/velkommen");
 
   const { reset } = await searchParams;
 

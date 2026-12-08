@@ -54,6 +54,7 @@ model User {
   passwordHash  String?
   image         String?
   isAdmin       Boolean   @default(false)
+  welcomeSeenAt DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 

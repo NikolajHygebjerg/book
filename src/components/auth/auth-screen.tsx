@@ -54,7 +54,7 @@ export function AuthScreen({ initialMode = "login" }: { initialMode?: Mode }) {
       return;
     }
 
-    window.location.assign("/book");
+    window.location.assign("/velkommen");
   };
 
   return (
