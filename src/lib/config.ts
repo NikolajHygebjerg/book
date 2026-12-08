@@ -43,7 +43,7 @@ export const PRICING = {
     PLUS: {
       name: "Plus",
       hoursPerMonth: 15,
-      monthlyPriceOre: 29900, // 299 kr/måned
+      monthlyPriceOre: 28000, // 280 kr/måned
       monthlyListPriceOre: 45000,
       description: "15 timer om måneden i værkstedet (Normalpris 450 kr)",
     },
