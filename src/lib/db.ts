@@ -2,10 +2,17 @@ import { neonConfig } from "@neondatabase/serverless";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "@/generated/prisma/client";
 
-if (typeof window === "undefined" && process.env.NODE_ENV !== "production") {
-  // Neon serverless driver needs WebSocket in Node.js (local dev)
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  neonConfig.webSocketConstructor = require("ws");
+const isVercel = Boolean(process.env.VERCEL);
+const isProduction = process.env.NODE_ENV === "production";
+
+if (typeof window === "undefined") {
+  if (isVercel || isProduction) {
+    // Vercel serverless has no WebSocket — use HTTP fetch to Neon
+    neonConfig.poolQueryViaFetch = true;
+  } else {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    neonConfig.webSocketConstructor = require("ws");
+  }
 }
 
 const globalForPrisma = globalThis as unknown as {

@@ -5,11 +5,17 @@ import { isAdminEmail } from "@/lib/admin-access";
 import { db } from "@/lib/db";
 
 const registerSchema = z.object({
-  name: z.string().min(2, "Navn skal være mindst 2 tegn"),
-  email: z.string().email("Ugyldig email"),
-  phone: z.string().optional(),
+  name: z.string().trim().min(2, "Navn skal være mindst 2 tegn"),
+  email: z.string().trim().email("Ugyldig email"),
+  phone: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value ? value : undefined)),
   password: z.string().min(6, "Adgangskode skal være mindst 6 tegn"),
 });
+
+export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
@@ -55,7 +61,8 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json({ user }, { status: 201 });
-  } catch {
+  } catch (error) {
+    console.error("Register failed:", error);
     return NextResponse.json(
       { error: "Noget gik galt. Prøv igen." },
       { status: 500 }

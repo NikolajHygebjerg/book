@@ -27,16 +27,27 @@ export function AuthScreen({ initialMode = "login" }: { initialMode?: Mode }) {
     const normalizedEmail = email.trim().toLowerCase();
 
     if (mode === "register") {
-      const res = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email: normalizedEmail, phone, password }),
-      });
+      try {
+        const res = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: name.trim(),
+            email: normalizedEmail,
+            phone: phone.trim() || undefined,
+            password,
+          }),
+        });
 
-      const data = await res.json();
+        const data = await res.json();
 
-      if (!res.ok) {
-        setError(data.error ?? "Noget gik galt");
+        if (!res.ok) {
+          setError(data.error ?? "Noget gik galt");
+          setLoading(false);
+          return;
+        }
+      } catch {
+        setError("Kunne ikke oprette bruger. Tjek din forbindelse og prøv igen.");
         setLoading(false);
         return;
       }
