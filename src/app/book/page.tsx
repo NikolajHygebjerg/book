@@ -20,9 +20,9 @@ export default async function BookPage() {
   if (welcomeUser && !welcomeUser.welcomeSeenAt) redirect("/velkommen");
 
   const [subscriptionHours, pricingSettings, subscription] = await Promise.all([
-    getAvailableSubscriptionHours(session.user.id),
+    getAvailableSubscriptionHours(userId),
     getPricingSettings(),
-    getActiveSubscription(session.user.id),
+    getActiveSubscription(userId),
   ]);
   const unlimited =
     subscriptionHours === Infinity ||
