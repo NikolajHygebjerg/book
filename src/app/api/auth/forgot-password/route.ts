@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { isAdminEmail } from "@/lib/admin-access";
 import { db } from "@/lib/db";
 import { buildPasswordResetEmail, sendEmail } from "@/lib/email";
 import { issuePasswordResetToken } from "@/lib/password-reset";
@@ -22,12 +23,24 @@ export async function POST(request: Request) {
 
     const email = parsed.data.email.trim().toLowerCase();
 
-    const user = await db.user.findFirst({
+    let user = await db.user.findFirst({
       where: { email: { equals: email, mode: "insensitive" } },
       select: { id: true, email: true, passwordHash: true },
     });
 
-    if (user?.passwordHash) {
+    // Hoved-admin kan mangle konto eller adgangskode i prod — opret/sæt adgangskode via reset-link.
+    if (!user && isAdminEmail(email)) {
+      user = await db.user.create({
+        data: {
+          email,
+          name: "Administrator",
+          isAdmin: true,
+        },
+        select: { id: true, email: true, passwordHash: true },
+      });
+    }
+
+    if (user) {
       const token = await issuePasswordResetToken(user.id);
       const baseUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
       const resetUrl = `${baseUrl}/nulstil-adgangskode?token=${token}`;

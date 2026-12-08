@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
+import { isAdminEmail } from "@/lib/admin-access";
 import { db } from "@/lib/db";
 
 const registerSchema = z.object({
@@ -44,6 +45,7 @@ export async function POST(request: Request) {
         email: normalizedEmail,
         phone: phone || null,
         passwordHash,
+        isAdmin: isAdminEmail(normalizedEmail),
       },
       select: {
         id: true,
