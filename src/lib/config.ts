@@ -37,21 +37,22 @@ export const PRICING = {
       name: "Basis",
       hoursPerMonth: 5,
       monthlyPriceOre: 9900, // 99 kr/måned
-      monthlyListPriceOre: 15000, // normalpris (intro)
-      description: "5 timer om måneden i værkstedet",
+      monthlyListPriceOre: 15000, // normalpris ved fuld timepris
+      description: "5 timer om måneden i værkstedet (Normalpris 150 kr)",
     },
     PLUS: {
       name: "Plus",
       hoursPerMonth: 15,
       monthlyPriceOre: 29900, // 299 kr/måned
-      monthlyListPriceOre: 45000, // normalpris (intro)
-      description: "15 timer om måneden i værkstedet",
+      monthlyListPriceOre: 45000,
+      description: "15 timer om måneden i værkstedet (Normalpris 450 kr)",
     },
     UNLIMITED: {
       name: "Max",
-      hoursPerMonth: 50,
+      hoursPerMonth: 60,
       monthlyPriceOre: 99900, // 999 kr/måned
-      description: "50 timer om måneden i værkstedet",
+      monthlyListPriceOre: 180000,
+      description: "60 timer om måneden i værkstedet (Normalpris 1800 kr)",
     },
   },
 } as const;

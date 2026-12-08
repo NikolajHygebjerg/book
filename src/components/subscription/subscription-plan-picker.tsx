@@ -85,12 +85,6 @@ export function SubscriptionPlanPicker({
               <ul className="mt-3 space-y-1.5 text-sm text-stone-600">
                 <li className="flex items-center gap-2">
                   <Check className="h-4 w-4 shrink-0 text-brand" />
-                  {plan.hoursPerMonth === "unlimited"
-                    ? "Ubegrænset timer/md"
-                    : `${plan.hoursPerMonth} timer/md`}
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 shrink-0 text-brand" />
                   Book døgnet rundt (når der ikke er kurser i værkstedet)
                 </li>
               </ul>
