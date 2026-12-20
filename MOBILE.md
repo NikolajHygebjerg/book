@@ -60,7 +60,7 @@ Når en bruger er logget ind i appen, beder den om lov til notifikationer og gem
 ### iPhone
 
 1. Slå Push Notifications til på App ID `dk.begejstring.book` i Apple Developer.
-2. Opret en APNs Auth Key (.p8). Under Environment skal der stå **Sandbox & Production**, og Key Restriction skal være Team Scoped. Apple kan ikke ændre miljøet bagefter. Sæt `APNS_KEY_ID`, `APNS_TEAM_ID` og `APNS_PRIVATE_KEY` på Vercel. Du kan indsætte hele filen eller kun koden mellem `BEGIN PRIVATE KEY` og `END PRIVATE KEY`.
+2. Opret en APNs Auth Key (.p8). Apple tillader kun to team-scoped nøgler pr. miljø. Hvis den grænse er nået, så vælg **Topic Specific** og tilføj `dk.begejstring.book`. Til Xcode-debug skal Environment være **Sandbox**. Til TestFlight/App Store skal Environment være **Production**. Sæt production-nøglen som `APNS_KEY_ID` og `APNS_PRIVATE_KEY`, og sandbox-nøglen som `APNS_SANDBOX_KEY_ID` og `APNS_SANDBOX_PRIVATE_KEY`. `APNS_TEAM_ID` er fælles. Du kan indsætte hele filen eller kun koden mellem `BEGIN PRIVATE KEY` og `END PRIVATE KEY`.
 3. Brug `APNS_PRODUCTION=false` til development-builds og `true` til App Store/TestFlight. Serveren prøver automatisk det andet Apple-miljø, hvis tokenet hører til det.
 
 Uden `google-services.json` kan Android-appen stadig bygges, men den kan ikke registrere push. Uden server-nøglerne kan admin stadig sende mails, mens push giver en tydelig fejl.

@@ -121,16 +121,43 @@ function readFirebaseServiceAccount(): ServiceAccount | null {
   };
 }
 
-function readApnsConfig(): {
+type ApnsCredentials = {
   keyId: string;
-  teamId: string;
   privateKey: string;
+};
+
+function readApnsCredentials(
+  keyIdValue: string | undefined,
+  privateKeyValue: string | undefined
+): ApnsCredentials | null {
+  const keyId = keyIdValue?.trim();
+  const privateKey = privateKeyValue?.trim();
+  if (!keyId || !privateKey) return null;
+  return {
+    keyId,
+    privateKey: normalizePrivateKey(privateKey),
+  };
+}
+
+function readApnsConfig(): {
+  teamId: string;
   production: boolean;
+  productionCredentials: ApnsCredentials | null;
+  sandboxCredentials: ApnsCredentials | null;
 } | null {
-  const keyId = process.env.APNS_KEY_ID?.trim();
   const teamId = process.env.APNS_TEAM_ID?.trim();
-  const privateKey = process.env.APNS_PRIVATE_KEY?.trim() || process.env.APNS_PRIVATE_KEY_BASE64?.trim();
-  if (!keyId || !teamId || !privateKey) return null;
+  if (!teamId) return null;
+
+  const sharedKey = process.env.APNS_PRIVATE_KEY?.trim() || process.env.APNS_PRIVATE_KEY_BASE64?.trim();
+  const productionCredentials = readApnsCredentials(process.env.APNS_KEY_ID, sharedKey);
+  const sandboxCredentials =
+    readApnsCredentials(
+      process.env.APNS_SANDBOX_KEY_ID,
+      process.env.APNS_SANDBOX_PRIVATE_KEY?.trim() ||
+        process.env.APNS_SANDBOX_PRIVATE_KEY_BASE64?.trim()
+    ) ?? productionCredentials;
+
+  if (!productionCredentials && !sandboxCredentials) return null;
 
   const productionEnv = process.env.APNS_PRODUCTION?.trim().toLowerCase();
   const production =
@@ -138,11 +165,20 @@ function readApnsConfig(): {
     (productionEnv !== "false" && process.env.NODE_ENV === "production");
 
   return {
-    keyId,
     teamId,
-    privateKey: normalizePrivateKey(privateKey),
     production,
+    productionCredentials: productionCredentials ?? sandboxCredentials,
+    sandboxCredentials,
   };
+}
+
+function credentialsForApnsHost(
+  config: NonNullable<ReturnType<typeof readApnsConfig>>,
+  production: boolean
+): ApnsCredentials | null {
+  return production
+    ? config.productionCredentials ?? config.sandboxCredentials
+    : config.sandboxCredentials ?? config.productionCredentials;
 }
 
 export function isAndroidPushConfigured(): boolean {
@@ -253,7 +289,22 @@ function sendApnsNotificationToHost(
   production: boolean
 ): Promise<DeviceSendResult & { host: string; status: number }> {
   const host = production ? "api.push.apple.com" : "api.sandbox.push.apple.com";
-  const jwt = createApnsJwt(config);
+  const credentials = credentialsForApnsHost(config, production);
+  if (!credentials) {
+    return Promise.resolve({
+      ok: false,
+      invalidToken: false,
+      skipped: false,
+      reason: "missing-apns-key",
+      host,
+      status: 0,
+    });
+  }
+  const jwt = createApnsJwt({
+    keyId: credentials.keyId,
+    teamId: config.teamId,
+    privateKey: credentials.privateKey,
+  });
   const body = JSON.stringify({
     aps: {
       alert: {
