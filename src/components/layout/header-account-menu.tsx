@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { User } from "lucide-react";
 import { signOut } from "next-auth/react";
+import { unregisterNativePush } from "@/lib/native-push";
 
 export function HeaderAccountMenu() {
   return (
@@ -16,7 +17,11 @@ export function HeaderAccountMenu() {
       </Link>
       <button
         type="button"
-        onClick={() => signOut({ callbackUrl: "/" })}
+        onClick={() => {
+          void unregisterNativePush().finally(() => {
+            void signOut({ callbackUrl: "/" });
+          });
+        }}
         className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-colors"
       >
         Log ud

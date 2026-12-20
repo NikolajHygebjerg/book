@@ -47,6 +47,24 @@ npx capacitor-assets generate --ios --android --assetPath resources
 npm run cap:sync
 ```
 
+## Pushbeskeder
+
+Når en bruger er logget ind i appen, beder den om lov til notifikationer og gemmer enhedens push-token. Administrator kan derefter sende mail eller push fra `/admin/brugere`.
+
+### Android
+
+1. Opret et Firebase-projekt og tilføj Android-appen `dk.begejstring.book`.
+2. Download `google-services.json` og læg den i `android/app/google-services.json`.
+3. Opret en Firebase service account, og sæt `FIREBASE_SERVICE_ACCOUNT_JSON` (eller `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` og `FIREBASE_PRIVATE_KEY`) på Vercel.
+
+### iPhone
+
+1. Slå Push Notifications til på App ID `dk.begejstring.book` i Apple Developer.
+2. Opret en APNs Auth Key (.p8) og sæt `APNS_KEY_ID`, `APNS_TEAM_ID` og `APNS_PRIVATE_KEY` på Vercel.
+3. Brug `APNS_PRODUCTION=false` til development-builds og `true` til App Store/TestFlight.
+
+Uden `google-services.json` kan Android-appen stadig bygges, men den kan ikke registrere push. Uden server-nøglerne kan admin stadig sende mails, mens push giver en tydelig fejl.
+
 ## Butikker
 
-Apple og Google kan kræve, at en butiksapp er mere end en indpakket hjemmeside. Native splash, ikon, statuslinje og Android-tilbageknap er sat op. Til App Store og Play skal der bruges jeres egne udviklerkonti, signing og screenshots.
+Apple og Google kan kræve, at en butiksapp er mere end en indpakket hjemmeside. Native splash, ikon, statuslinje, Android-tilbageknap og push er sat op. Til App Store og Play skal der bruges jeres egne udviklerkonti, signing og screenshots.

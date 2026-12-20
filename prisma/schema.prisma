@@ -45,6 +45,11 @@ enum WooCheckoutKind {
   SUBSCRIPTION_UPGRADE
 }
 
+enum PushPlatform {
+  IOS
+  ANDROID
+}
+
 model User {
   id            String    @id @default(cuid())
   name          String
@@ -68,6 +73,20 @@ model User {
   payments             Payment[]
   passwordResetTokens  PasswordResetToken[]
   wooCheckoutSessions  WooCheckoutSession[]
+  pushDevices          PushDevice[]
+}
+
+model PushDevice {
+  id        String       @id @default(cuid())
+  userId    String
+  token     String       @unique
+  platform  PushPlatform
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Account {

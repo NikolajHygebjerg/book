@@ -11,7 +11,7 @@ export default function PrivatlivspolitikPage() {
     <div className="px-4 py-12">
       <div className="mx-auto max-w-2xl">
         <h1 className="text-2xl font-bold text-stone-900">Privatlivspolitik</h1>
-        <p className="mt-2 text-sm text-stone-500">Sidst opdateret: 23. august 2026</p>
+        <p className="mt-2 text-sm text-stone-500">Sidst opdateret: 20. december 2026</p>
 
         <div className="mt-8 space-y-8 text-stone-700">
           <section>
@@ -36,6 +36,10 @@ export default function PrivatlivspolitikPage() {
               <li>Bookingoplysninger (dato, tid, antal personer og betaling)</li>
               <li>Kursusoplysninger (titel og tidspunkter) som administratoren indtaster i systemet</li>
               <li>Tekniske logdata nødvendige for at drive tjenesten</li>
+              <li>
+                Push-enhedstoken og platform (iPhone eller Android), når du bruger appen og
+                tillader notifikationer, så vi kan sende pushbeskeder
+              </li>
             </ul>
           </section>
 
@@ -115,6 +119,11 @@ export default function PrivatlivspolitikPage() {
               </li>
               <li>
                 <strong className="font-medium text-stone-900">Stripe</strong> — betalingsbehandling
+              </li>
+              <li>
+                <strong className="font-medium text-stone-900">Apple Push Notification service</strong>{" "}
+                og <strong className="font-medium text-stone-900">Firebase Cloud Messaging</strong> —
+                levering af pushbeskeder til appen
               </li>
             </ul>
             <p className="mt-3 leading-relaxed">

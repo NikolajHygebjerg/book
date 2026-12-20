@@ -348,6 +348,7 @@ export function NotifyUsersModal({
   onClose: () => void;
   onSent: (message: string) => void;
 }) {
+  const [channel, setChannel] = useState<"email" | "push">("email");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [saving, setSaving] = useState(false);
@@ -355,7 +356,15 @@ export function NotifyUsersModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user && !confirm("Send beskeden til alle brugere?")) {
+    const confirmText =
+      channel === "push"
+        ? user
+          ? `Send pushbesked til ${user.name}?`
+          : "Send pushbesked til alle brugere med appen?"
+        : user
+          ? `Send mail til ${user.name}?`
+          : "Send mail til alle brugere?";
+    if (!confirm(confirmText)) {
       return;
     }
     setSaving(true);
@@ -367,6 +376,7 @@ export function NotifyUsersModal({
         body: JSON.stringify({
           userId: user?.id,
           allUsers: !user,
+          channel,
           subject,
           message: body,
         }),
@@ -379,11 +389,19 @@ export function NotifyUsersModal({
       setSubject("");
       setBody("");
       const failed = Array.isArray(data.failed) ? data.failed.length : 0;
-      onSent(
+      const skipped = Array.isArray(data.skipped) ? data.skipped.length : 0;
+      const channelLabel = channel === "push" ? "Pushbesked" : "Mail";
+      const parts = [
         failed > 0
-          ? `Sendt til ${data.sent} af ${data.total}. ${failed} fejlede.`
-          : `Besked sendt til ${data.sent} ${data.sent === 1 ? "bruger" : "brugere"}.`
-      );
+          ? `${channelLabel} sendt til ${data.sent} af ${data.total}. ${failed} fejlede.`
+          : `${channelLabel} sendt til ${data.sent} ${data.sent === 1 ? "bruger" : "brugere"}.`,
+      ];
+      if (skipped > 0) {
+        parts.push(
+          `${skipped} ${skipped === 1 ? "bruger har" : "brugere har"} ikke appen med push slået til.`
+        );
+      }
+      onSent(parts.join(" "));
     } finally {
       setSaving(false);
     }
@@ -397,8 +415,36 @@ export function NotifyUsersModal({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {user && <p className="text-sm text-stone-500">{user.email}</p>}
+        <fieldset className="space-y-2">
+          <legend className="text-sm text-stone-600">Send som</legend>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 px-3 py-2 text-sm">
+              <input
+                type="radio"
+                name="notify-channel"
+                checked={channel === "email"}
+                onChange={() => setChannel("email")}
+              />
+              Mail
+            </label>
+            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 px-3 py-2 text-sm">
+              <input
+                type="radio"
+                name="notify-channel"
+                checked={channel === "push"}
+                onChange={() => setChannel("push")}
+              />
+              Pushbesked
+            </label>
+          </div>
+          {channel === "push" && (
+            <p className="text-xs text-stone-500">
+              Push virker kun for brugere, der har installeret appen og tilladt notifikationer.
+            </p>
+          )}
+        </fieldset>
         <label className="block text-sm">
-          <span className="text-stone-600">Emne</span>
+          <span className="text-stone-600">{channel === "push" ? "Titel" : "Emne"}</span>
           <input
             required
             value={subject}
@@ -422,7 +468,7 @@ export function NotifyUsersModal({
           disabled={saving}
           className="w-full rounded-xl bg-brand py-2.5 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-50"
         >
-          {saving ? "Sender..." : "Send besked"}
+          {saving ? "Sender..." : channel === "push" ? "Send pushbesked" : "Send mail"}
         </button>
       </form>
     </Modal>

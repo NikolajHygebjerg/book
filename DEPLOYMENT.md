@@ -48,6 +48,20 @@ gh repo create begejstring --private --source=. --push
 | `RESEND_API_KEY` | API-nøgle fra [resend.com](https://resend.com) |
 | `EMAIL_FROM` | `Begejstring <booking@begejstring.dk>` (kræver domæne-verificering i Resend) |
 
+### Push (Capacitor-appen)
+
+Admin kan sende mail eller push fra `/admin/brugere`. Push kræver ekstra nøgler på Vercel:
+
+| Variabel | Beskrivelse |
+|----------|-------------|
+| `FIREBASE_SERVICE_ACCOUNT_JSON` | Firebase service account JSON til Android/FCM |
+| `APNS_KEY_ID` | Apple APNs key ID |
+| `APNS_TEAM_ID` | Apple Team ID |
+| `APNS_PRIVATE_KEY` | Indholdet af APNs `.p8`-nøglen |
+| `APNS_PRODUCTION` | `true` i produktion |
+
+Se `MOBILE.md` for `google-services.json` og Apple Push-capability.
+
 Til lokal udvikling kan SMTP fra cPanel bruges i `.env`:
 
 | Variabel | Værdi (cPanel) |

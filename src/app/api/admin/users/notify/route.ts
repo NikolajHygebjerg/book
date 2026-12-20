@@ -4,10 +4,14 @@ import { requireAdminSession } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { escapeHtml } from "@/lib/admin-users";
 import { sendEmail } from "@/lib/email";
+import { sendPushToUsers } from "@/lib/push";
+
+export const runtime = "nodejs";
 
 const notifySchema = z.object({
   userId: z.string().min(1).optional(),
   allUsers: z.boolean().optional(),
+  channel: z.enum(["email", "push"]).default("email"),
   subject: z.string().trim().min(1, "Emne er påkrævet").max(200),
   message: z.string().trim().min(1, "Besked er påkrævet").max(5000),
 });
@@ -28,7 +32,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { userId, allUsers, subject, message } = parsed.data;
+    const { userId, allUsers, channel, subject, message } = parsed.data;
     if (!allUsers && !userId) {
       return NextResponse.json(
         { error: "Vælg en bruger eller send til alle" },
@@ -38,16 +42,27 @@ export async function POST(request: Request) {
 
     const recipients = allUsers
       ? await db.user.findMany({
-          select: { email: true, name: true },
+          select: { id: true, email: true, name: true },
           orderBy: { email: "asc" },
         })
       : await db.user.findMany({
           where: { id: userId },
-          select: { email: true, name: true },
+          select: { id: true, email: true, name: true },
         });
 
     if (recipients.length === 0) {
       return NextResponse.json({ error: "Ingen modtagere fundet" }, { status: 404 });
+    }
+
+    if (channel === "push") {
+      const result = await sendPushToUsers(
+        recipients.map((recipient) => recipient.id),
+        { title: subject, body: message }
+      );
+      return NextResponse.json({
+        ...result,
+        channel,
+      });
     }
 
     const htmlMessage = escapeHtml(message).replace(/\n/g, "<br>");
@@ -71,10 +86,13 @@ export async function POST(request: Request) {
     return NextResponse.json({
       sent,
       failed,
+      skipped: [],
       total: recipients.length,
+      channel,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Kunne ikke sende besked";
-    return NextResponse.json({ error: message }, { status: 500 });
+    const status = message.includes("ikke konfigureret") ? 503 : 500;
+    return NextResponse.json({ error: message }, { status });
   }
 }

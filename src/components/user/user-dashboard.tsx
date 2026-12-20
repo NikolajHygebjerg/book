@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { signOut } from "next-auth/react";
+import { unregisterNativePush } from "@/lib/native-push";
 import { format } from "date-fns";
 import { da } from "date-fns/locale";
 import { formatDKK } from "@/lib/config";
@@ -58,6 +59,7 @@ export function UserDashboard({ initialUser }: { initialUser: UserData }) {
   const handleDelete = async () => {
     const res = await fetch("/api/user", { method: "DELETE" });
     if (res.ok) {
+      await unregisterNativePush();
       await signOut({ callbackUrl: "/" });
     }
   };
@@ -161,7 +163,11 @@ export function UserDashboard({ initialUser }: { initialUser: UserData }) {
           Afslut din session på denne enhed.
         </p>
         <button
-          onClick={() => signOut({ callbackUrl: "/" })}
+          onClick={() => {
+            void unregisterNativePush().finally(() => {
+              void signOut({ callbackUrl: "/" });
+            });
+          }}
           className="rounded-xl border border-stone-200 px-4 py-2 text-sm text-stone-700 hover:bg-stone-50 transition-colors"
         >
           Log ud
