@@ -14,6 +14,15 @@ export function SiteFooter() {
             Medlemsvilkår
           </Link>
         </p>
+        <p className="mt-2">
+          Har du problemer skriv til Nikolaj på{" "}
+          <a
+            href="mailto:nikolaj@idevaerket.dk"
+            className="hover:text-stone-700 transition-colors underline-offset-2 hover:underline"
+          >
+            nikolaj@idevaerket.dk
+          </a>
+        </p>
       </div>
     </footer>
   );
