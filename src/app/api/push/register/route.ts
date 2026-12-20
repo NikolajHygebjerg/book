@@ -36,11 +36,15 @@ export async function POST(request: Request) {
     }
 
     const platform = parsed.data.platform === "ios" ? "IOS" : "ANDROID";
+    const token =
+      platform === "IOS"
+        ? parsed.data.token.replace(/[<>\s]/g, "").toLowerCase()
+        : parsed.data.token.trim();
     await db.pushDevice.upsert({
-      where: { token: parsed.data.token },
+      where: { token },
       create: {
         userId,
-        token: parsed.data.token,
+        token,
         platform,
       },
       update: {
@@ -48,6 +52,7 @@ export async function POST(request: Request) {
         platform,
       },
     });
+    console.info("Push device registered", { platform, tokenLength: token.length });
 
     return NextResponse.json({ success: true });
   } catch {
@@ -75,10 +80,12 @@ export async function DELETE(request: Request) {
       );
     }
 
+    const rawToken = parsed.data.token;
+    const normalizedIosToken = rawToken.replace(/[<>\s]/g, "").toLowerCase();
     await db.pushDevice.deleteMany({
       where: {
         userId,
-        token: parsed.data.token,
+        token: { in: [...new Set([rawToken, rawToken.trim(), normalizedIosToken])] },
       },
     });
 

@@ -390,12 +390,18 @@ export function NotifyUsersModal({
       setBody("");
       const failed = Array.isArray(data.failed) ? data.failed.length : 0;
       const skipped = Array.isArray(data.skipped) ? data.skipped.length : 0;
+      const pushErrors = Array.isArray(data.errors)
+        ? data.errors.filter((value: unknown): value is string => typeof value === "string" && value.length > 0)
+        : [];
       const channelLabel = channel === "push" ? "Pushbesked" : "Mail";
       const parts = [
         failed > 0
           ? `${channelLabel} sendt til ${data.sent} af ${data.total}. ${failed} fejlede.`
           : `${channelLabel} sendt til ${data.sent} ${data.sent === 1 ? "bruger" : "brugere"}.`,
       ];
+      if (pushErrors.length > 0) {
+        parts.push(pushErrors[0]);
+      }
       if (skipped > 0) {
         parts.push(
           `${skipped} ${skipped === 1 ? "bruger har" : "brugere har"} ikke appen med push slået til.`

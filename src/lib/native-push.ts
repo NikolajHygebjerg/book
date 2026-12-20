@@ -20,12 +20,20 @@ export function readRememberedPushToken(): string | null {
 
 export async function registerPushToken(token: string, platform: "ios" | "android") {
   rememberPushToken(token);
-  await fetch("/api/push/register", {
+  const response = await fetch("/api/push/register", {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ token, platform }),
   });
+  if (!response.ok) {
+    await fetch("/api/push/register", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, platform }),
+    });
+  }
 }
 
 export async function unregisterNativePush() {

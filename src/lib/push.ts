@@ -200,12 +200,57 @@ function createApnsJwt(config: { keyId: string; teamId: string; privateKey: stri
   return `${unsigned}.${base64Url(signature)}`;
 }
 
+type DeviceSendResult = {
+  ok: boolean;
+  invalidToken: boolean;
+  skipped: boolean;
+  reason?: string;
+};
+
+function normalizeDeviceToken(token: string, platform: "IOS" | "ANDROID"): string {
+  const compact = token.trim().replace(/[<>\s]/g, "");
+  return platform === "IOS" ? compact.toLowerCase() : compact;
+}
+
+function parseApnsReason(status: number, body: string, fallback: string): string {
+  try {
+    const parsed = JSON.parse(body) as { reason?: string };
+    if (parsed.reason) return parsed.reason;
+  } catch {
+    // Keep the fallback when Apple did not return JSON.
+  }
+  if (body.trim()) return body.trim();
+  return fallback || (status ? `http-${status}` : "connection-error");
+}
+
+function danishPushReason(reason: string): string {
+  switch (reason) {
+    case "InvalidProviderToken":
+    case "MissingProviderToken":
+    case "ExpiredProviderToken":
+      return "Apple afviste APNs-nøglen. Tjek Key ID, Team ID og .p8-nøglen på Vercel.";
+    case "BadEnvironmentKeyIdInToken":
+      return "APNs-nøglen passer ikke til Apples miljø. Nøglen skal kunne bruges til både sandbox og production.";
+    case "BadDeviceToken":
+      return "Enhedens push-token blev afvist af Apple.";
+    case "DeviceTokenNotForTopic":
+    case "BadTopic":
+    case "TopicDisallowed":
+      return "Push-tokenet hører ikke til app-id'et dk.begejstring.book.";
+    case "Unregistered":
+    case "ExpiredToken":
+      return "Enheden er ikke længere registreret til push. Åbn appen igen, mens du er logget ind.";
+    default:
+      return reason;
+  }
+}
+
 function sendApnsNotificationToHost(
   token: string,
   payload: PushPayload,
   config: NonNullable<ReturnType<typeof readApnsConfig>>,
   production: boolean
-): Promise<{ ok: boolean; invalidToken: boolean; badEnvironment: boolean }> {
+): Promise<DeviceSendResult & { host: string; status: number }> {
   const host = production ? "api.push.apple.com" : "api.sandbox.push.apple.com";
   const jwt = createApnsJwt(config);
   const body = JSON.stringify({
@@ -220,12 +265,36 @@ function sendApnsNotificationToHost(
 
   return new Promise((resolve) => {
     const client = http2.connect(`https://${host}`);
-    const finish = (result: { ok: boolean; invalidToken: boolean; badEnvironment: boolean }) => {
+    let settled = false;
+    const finish = (result: DeviceSendResult & { host: string; status: number }) => {
+      if (settled) return;
+      settled = true;
       client.close();
       resolve(result);
     };
 
-    client.on("error", () => finish({ ok: false, invalidToken: false, badEnvironment: false }));
+    const timeout = setTimeout(() => {
+      finish({
+        ok: false,
+        invalidToken: false,
+        skipped: false,
+        reason: "timeout",
+        host,
+        status: 0,
+      });
+    }, 10000);
+
+    client.on("error", (error) => {
+      clearTimeout(timeout);
+      finish({
+        ok: false,
+        invalidToken: false,
+        skipped: false,
+        reason: error.message || "connection-error",
+        host,
+        status: 0,
+      });
+    });
 
     const request = client.request({
       ":method": "POST",
@@ -247,19 +316,27 @@ function sendApnsNotificationToHost(
     request.on("data", (chunk) => {
       responseBody += chunk;
     });
-    request.on("error", () => finish({ ok: false, invalidToken: false, badEnvironment: false }));
+    request.on("error", (error) => {
+      clearTimeout(timeout);
+      finish({
+        ok: false,
+        invalidToken: false,
+        skipped: false,
+        reason: error.message || "connection-error",
+        host,
+        status,
+      });
+    });
     request.on("end", () => {
+      clearTimeout(timeout);
       if (status === 200) {
-        finish({ ok: true, invalidToken: false, badEnvironment: false });
+        finish({ ok: true, invalidToken: false, skipped: false, host, status });
         return;
       }
 
-      const badEnvironment = responseBody.includes("BadDeviceToken");
-      const invalidToken =
-        status === 410 ||
-        responseBody.includes("Unregistered") ||
-        responseBody.includes("DeviceTokenNotForTopic");
-      finish({ ok: false, invalidToken, badEnvironment });
+      const reason = parseApnsReason(status, responseBody, `http-${status}`);
+      const invalidToken = status === 410 || reason === "Unregistered" || reason === "ExpiredToken";
+      finish({ ok: false, invalidToken, skipped: false, reason, host, status });
     });
 
     request.end(body);
@@ -270,20 +347,43 @@ async function sendApnsNotification(
   token: string,
   payload: PushPayload,
   config: NonNullable<ReturnType<typeof readApnsConfig>>
-): Promise<{ ok: boolean; invalidToken: boolean }> {
+): Promise<DeviceSendResult> {
   const first = await sendApnsNotificationToHost(token, payload, config, config.production);
-  if (first.ok || !first.badEnvironment) {
-    return { ok: first.ok, invalidToken: first.invalidToken };
+  if (first.ok) {
+    return { ok: true, invalidToken: false, skipped: false };
   }
 
   const fallback = await sendApnsNotificationToHost(token, payload, config, !config.production);
-  return { ok: fallback.ok, invalidToken: fallback.invalidToken };
+  if (fallback.ok) {
+    return { ok: true, invalidToken: false, skipped: false };
+  }
+
+  const reason =
+    first.reason === "BadDeviceToken" || first.reason === "BadEnvironmentKeyIdInToken"
+      ? fallback.reason || first.reason || "ukendt fejl"
+      : first.reason || fallback.reason || "ukendt fejl";
+  console.error("APNs push failed", {
+    firstHost: first.host,
+    firstStatus: first.status,
+    firstReason: first.reason,
+    fallbackHost: fallback.host,
+    fallbackStatus: fallback.status,
+    fallbackReason: fallback.reason,
+    tokenLength: token.length,
+  });
+
+  return {
+    ok: false,
+    invalidToken: first.invalidToken || fallback.invalidToken,
+    skipped: false,
+    reason: danishPushReason(reason),
+  };
 }
 
 async function sendAndroidNotification(
   token: string,
   payload: PushPayload
-): Promise<{ ok: boolean; invalidToken: boolean }> {
+): Promise<DeviceSendResult> {
   try {
     await getFirebaseMessaging().send({
       token,
@@ -299,38 +399,45 @@ async function sendAndroidNotification(
         },
       },
     });
-    return { ok: true, invalidToken: false };
+    return { ok: true, invalidToken: false, skipped: false };
   } catch (error) {
     const code =
       typeof error === "object" && error && "code" in error
         ? String((error as { code?: string }).code)
         : "";
+    const message = error instanceof Error ? error.message : "Android-push fejlede";
+    console.error("Android push failed", { code, message });
     const invalidToken =
       code.includes("registration-token-not-registered") ||
       code.includes("invalid-registration-token") ||
       code.includes("invalid-argument");
-    return { ok: false, invalidToken };
+    return {
+      ok: false,
+      invalidToken,
+      skipped: false,
+      reason: code || message,
+    };
   }
 }
 
 async function sendToDevice(
   device: PushDeviceRecord,
   payload: PushPayload
-): Promise<{ ok: boolean; invalidToken: boolean; skipped: boolean }> {
+): Promise<DeviceSendResult> {
+  const token = normalizeDeviceToken(device.token, device.platform);
+
   if (device.platform === "ANDROID") {
     if (!isAndroidPushConfigured()) {
       return { ok: false, invalidToken: false, skipped: true };
     }
-    const result = await sendAndroidNotification(device.token, payload);
-    return { ...result, skipped: false };
+    return sendAndroidNotification(token, payload);
   }
 
   const apns = readApnsConfig();
   if (!apns) {
     return { ok: false, invalidToken: false, skipped: true };
   }
-  const result = await sendApnsNotification(device.token, payload, apns);
-  return { ...result, skipped: false };
+  return sendApnsNotification(token, payload, apns);
 }
 
 export async function sendPushToUsers(
@@ -340,6 +447,7 @@ export async function sendPushToUsers(
   sent: number;
   failed: string[];
   skipped: string[];
+  errors: string[];
   total: number;
 }> {
   if (!isPushConfigured()) {
@@ -362,6 +470,7 @@ export async function sendPushToUsers(
   let sent = 0;
   const failed: string[] = [];
   const skipped: string[] = [];
+  const errors: string[] = [];
   const invalidDeviceIds: string[] = [];
 
   for (const user of users) {
@@ -372,12 +481,14 @@ export async function sendPushToUsers(
 
     let delivered = false;
     let attempted = false;
+    let lastReason = "";
 
     for (const device of user.pushDevices) {
       const result = await sendToDevice(device, payload);
       if (result.skipped) continue;
       attempted = true;
       if (result.ok) delivered = true;
+      if (result.reason) lastReason = result.reason;
       if (result.invalidToken) invalidDeviceIds.push(device.id);
     }
 
@@ -387,6 +498,7 @@ export async function sendPushToUsers(
       skipped.push(user.email);
     } else {
       failed.push(user.email);
+      if (lastReason) errors.push(lastReason);
     }
   }
 
@@ -400,6 +512,7 @@ export async function sendPushToUsers(
     sent,
     failed,
     skipped,
+    errors,
     total: users.length,
   };
 }
