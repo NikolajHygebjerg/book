@@ -230,6 +230,7 @@ function danishPushReason(reason: string): string {
     case "ExpiredProviderToken":
       return "Apple afviste APNs-nøglen. Tjek Key ID, Team ID og .p8-nøglen på Vercel.";
     case "BadEnvironmentKeyIdInToken":
+    case "BadEnvironmentKeyInToken":
       return "APNs-nøglen passer ikke til Apples miljø. Nøglen skal kunne bruges til både sandbox og production.";
     case "BadDeviceToken":
       return "Enhedens push-token blev afvist af Apple.";
@@ -359,7 +360,9 @@ async function sendApnsNotification(
   }
 
   const reason =
-    first.reason === "BadDeviceToken" || first.reason === "BadEnvironmentKeyIdInToken"
+    first.reason === "BadDeviceToken" ||
+    first.reason === "BadEnvironmentKeyIdInToken" ||
+    first.reason === "BadEnvironmentKeyInToken"
       ? fallback.reason || first.reason || "ukendt fejl"
       : first.reason || fallback.reason || "ukendt fejl";
   console.error("APNs push failed", {

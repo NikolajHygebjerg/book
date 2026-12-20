@@ -55,7 +55,7 @@ Admin kan sende mail eller push fra `/admin/brugere`. Push kræver ekstra nøgle
 | Variabel | Beskrivelse |
 |----------|-------------|
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | Firebase service account JSON til Android/FCM |
-| `APNS_KEY_ID` | Apple APNs key ID |
+| `APNS_KEY_ID` | Apple APNs key ID. Nøglen skal være oprettet til Sandbox & Production |
 | `APNS_TEAM_ID` | Apple Team ID |
 | `APNS_PRIVATE_KEY` | Hele `.p8`-filen eller kun koden mellem BEGIN og END |
 | `APNS_PRIVATE_KEY_BASE64` | Valgfri base64 af `.p8`-filen, hvis linjeskift forsvinder |
