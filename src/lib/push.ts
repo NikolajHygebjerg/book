@@ -37,14 +37,22 @@ function normalizePrivateKey(value: string): string {
   key = key.replace(/\\n/g, "\n").replace(/\r\n/g, "\n").trim();
 
   if (!key.includes("BEGIN") && /^[A-Za-z0-9+/=\s]+$/.test(key)) {
+    const compact = key.replace(/\s+/g, "");
     try {
-      const decoded = Buffer.from(key.replace(/\s+/g, ""), "base64").toString("utf8").trim();
+      const decoded = Buffer.from(compact, "base64").toString("utf8").trim();
       if (decoded.includes("BEGIN")) {
         key = decoded.replace(/\\n/g, "\n").replace(/\r\n/g, "\n").trim();
+      } else {
+        // Vercel often gets only the base64 body from the .p8 file.
+        key = compact;
       }
     } catch {
-      // Keep the original value and let key parsing report the failure.
+      key = compact;
     }
+  }
+
+  if (!key.includes("BEGIN") && /^[A-Za-z0-9+/=]+$/.test(key)) {
+    key = `-----BEGIN PRIVATE KEY-----\n${key}\n-----END PRIVATE KEY-----`;
   }
 
   const pem = key.match(/-----BEGIN ([^-]+)-----([\s\S]*?)-----END \1-----/);
@@ -56,12 +64,26 @@ function normalizePrivateKey(value: string): string {
   return `-----BEGIN ${label}-----\n${lines.join("\n")}\n-----END ${label}-----`;
 }
 
+function loadPrivateKey(privateKey: string): KeyObject {
+  try {
+    return createPrivateKey(privateKey);
+  } catch {
+    const body = privateKey.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+    const der = Buffer.from(body, "base64");
+    try {
+      return createPrivateKey({ key: der, format: "der", type: "pkcs8" });
+    } catch {
+      return createPrivateKey({ key: der, format: "der", type: "sec1" });
+    }
+  }
+}
+
 function assertPrivateKey(privateKey: string, label: string): void {
   try {
-    createPrivateKey(privateKey);
+    loadPrivateKey(privateKey);
   } catch {
     throw new Error(
-      `${label} kunne ikke læses. Indsæt hele nøglefilen, eller gem den som base64 uden linjeskift.`
+      `${label} kunne ikke læses. Indsæt koden fra .p8-filen, gerne sammen med BEGIN- og END-linjerne.`
     );
   }
 }
@@ -170,7 +192,7 @@ function createApnsJwt(config: { keyId: string; teamId: string; privateKey: stri
   );
   const unsigned = `${header}.${payload}`;
   assertPrivateKey(config.privateKey, "APNs-nøglen");
-  const key: KeyObject = createPrivateKey(config.privateKey);
+  const key = loadPrivateKey(config.privateKey);
   const signature = createSign("SHA256").update(unsigned).sign({
     key,
     dsaEncoding: "ieee-p1363",
