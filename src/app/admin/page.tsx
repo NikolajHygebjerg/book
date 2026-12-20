@@ -6,7 +6,6 @@ import { getPricingSettings } from "@/lib/pricing-settings";
 import { getAdminAnalytics } from "@/lib/admin-analytics";
 import { AdminPricingEditor } from "@/components/admin/admin-pricing-editor";
 import { AdminAnalyticsPanel } from "@/components/admin/admin-analytics-panel";
-import { AdminUsersPanel } from "@/components/admin/admin-users-panel";
 import { AdminCoursesPanel } from "@/components/admin/admin-courses-panel";
 
 export default async function AdminPage() {
@@ -45,7 +44,18 @@ export default async function AdminPage() {
           <p className="text-stone-500">Styr priser, kurser, brugere og abonnementer.</p>
         </div>
         <AdminAnalyticsPanel analytics={analytics} pricing={pricing} />
-        <AdminUsersPanel />
+        <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+          <h2 className="text-lg font-semibold text-stone-900">Brugere</h2>
+          <p className="mt-1 text-sm text-stone-500">
+            Se aktive og passive brugere, send beskeder, opret eller slet brugere og eksporter lister.
+          </p>
+          <Link
+            href="/admin/brugere"
+            className="mt-4 inline-flex rounded-xl bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark"
+          >
+            Åbn brugere
+          </Link>
+        </section>
         <AdminCoursesPanel />
         <AdminPricingEditor initialPricing={pricing} />
       </div>

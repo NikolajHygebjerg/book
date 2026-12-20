@@ -27,12 +27,20 @@ export async function Header() {
             Abonnement
           </Link>
           {isAdmin && (
-            <Link
-              href="/admin"
-              className="text-stone-500 hover:text-stone-900 transition-colors"
-            >
-              Admin
-            </Link>
+            <>
+              <Link
+                href="/admin"
+                className="text-stone-500 hover:text-stone-900 transition-colors"
+              >
+                Admin
+              </Link>
+              <Link
+                href="/admin/brugere"
+                className="text-stone-500 hover:text-stone-900 transition-colors"
+              >
+                Brugere
+              </Link>
+            </>
           )}
           {session?.user && <HeaderAccountMenu />}
         </nav>
