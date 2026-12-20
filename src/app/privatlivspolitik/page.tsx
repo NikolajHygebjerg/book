@@ -24,7 +24,7 @@ export default function PrivatlivspolitikPage() {
               kan brugere oprette konto, booke tid i værkstedet og administrere egne bookinger.
               Værkstedets kursuskalender administreres internt via administratorpanelet (
               <code className="rounded bg-stone-200/80 px-1 py-0.5 text-xs">/admin</code>
-              ), hvor kurser oprettes manuelt eller importeres fra .ics-filer — der bruges ikke
+              ), hvor kurser oprettes manuelt eller importeres fra CSV-filer — der bruges ikke
               ekstern kalendersynkronisering.
             </p>
           </section>

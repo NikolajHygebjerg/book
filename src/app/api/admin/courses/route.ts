@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireAdminSession } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { WORKSHOP_CONFIG } from "@/lib/config";
-import { parseIcsContent } from "@/lib/workshop-courses";
+import { parseCourseCsv, parseIcsContent } from "@/lib/workshop-courses";
 
 const courseSchema = z.object({
   title: z.string().min(1).max(200),
@@ -13,7 +13,8 @@ const courseSchema = z.object({
 });
 
 const importSchema = z.object({
-  ics: z.string().min(1),
+  ics: z.string().min(1).optional(),
+  csv: z.string().min(1).optional(),
 });
 
 async function requireAdmin() {
@@ -51,18 +52,32 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
 
-    if ("ics" in body) {
+    if ("csv" in body || "ics" in body) {
       const parsed = importSchema.safeParse(body);
-      if (!parsed.success) {
+      if (!parsed.success || (!parsed.data.csv && !parsed.data.ics)) {
         return NextResponse.json(
-          { error: parsed.error.issues[0]?.message ?? "Ugyldig ICS-fil" },
+          { error: parsed.success ? "CSV-fil mangler" : (parsed.error.issues[0]?.message ?? "Ugyldig fil") },
           { status: 400 }
         );
       }
 
-      const events = parseIcsContent(parsed.data.ics);
+      let events;
+      try {
+        events = parsed.data.csv
+          ? parseCourseCsv(parsed.data.csv)
+          : parseIcsContent(parsed.data.ics ?? "");
+      } catch (error) {
+        return NextResponse.json(
+          { error: error instanceof Error ? error.message : "Kunne ikke læse filen" },
+          { status: 400 }
+        );
+      }
+
       if (events.length === 0) {
-        return NextResponse.json({ error: "Ingen begivenheder fundet i ICS-filen" }, { status: 400 });
+        return NextResponse.json(
+          { error: parsed.data.csv ? "Ingen kurser fundet i CSV-filen" : "Ingen begivenheder fundet i ICS-filen" },
+          { status: 400 }
+        );
       }
 
       const created = await db.workshopCourse.createMany({

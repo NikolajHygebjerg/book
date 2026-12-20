@@ -65,23 +65,23 @@ export function AdminCoursesPanel() {
     }
   };
 
-  const handleImportIcs = async (file: File) => {
+  const handleImportCsv = async (file: File) => {
     setSaving(true);
     setMessage("");
     setError("");
     try {
-      const ics = await file.text();
+      const csv = await file.text();
       const res = await fetch("/api/admin/courses", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ics }),
+        body: JSON.stringify({ csv }),
       });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error ?? "Kunne ikke importere");
         return;
       }
-      setMessage(`${data.imported} kursus/kurser importeret fra ICS-fil.`);
+      setMessage(`${data.imported} kursus/kurser importeret fra CSV-fil.`);
       await loadCourses();
     } finally {
       setSaving(false);
@@ -97,8 +97,8 @@ export function AdminCoursesPanel() {
           <h2 className="text-lg font-semibold text-stone-900">Kurser</h2>
           <p className="text-sm text-stone-500 mt-1">
             Kurser blokerer alle {WORKSHOP_CONFIG.maxCapacity} pladser i værkstedet i det angivne
-            tidsrum. Kursusnavnet fra ICS-filen vises i kalenderen. Download skabelonen, ret
-            navn og tider, og importer filen.
+            tidsrum. Kursusnavnet fra CSV-filen vises i kalenderen. Download skabelonen, ret
+            titel, dato og tider i Excel eller Numbers, og importer filen.
           </p>
         </div>
       </div>
@@ -114,20 +114,20 @@ export function AdminCoursesPanel() {
         <input
           ref={fileInputRef}
           type="file"
-          accept=".ics,text/calendar"
+          accept=".csv,text/csv"
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];
-            if (file) handleImportIcs(file);
+            if (file) handleImportCsv(file);
           }}
         />
         <a
-          href="/kursus-skabelon.ics"
-          download="kursus-skabelon.ics"
+          href="/kursus-skabelon.csv"
+          download="kursus-skabelon.csv"
           className="inline-flex items-center gap-2 rounded-xl border border-stone-200 px-4 py-2 text-sm text-stone-700 hover:bg-stone-50"
         >
           <Download className="h-4 w-4" />
-          Download ICS-skabelon
+          Download CSV-skabelon
         </a>
         <button
           type="button"
@@ -136,15 +136,16 @@ export function AdminCoursesPanel() {
           className="inline-flex items-center gap-2 rounded-xl border border-stone-200 px-4 py-2 text-sm text-stone-700 hover:bg-stone-50 disabled:opacity-50"
         >
           <Upload className="h-4 w-4" />
-          Importer .ics-fil
+          Importer CSV-fil
         </button>
       </div>
       <p className="mb-6 text-xs leading-relaxed text-stone-500">
-        I skabelonen skal du rette <span className="font-medium text-stone-700">SUMMARY</span> til
-        kursusnavnet og <span className="font-medium text-stone-700">DTSTART</span> /{" "}
-        <span className="font-medium text-stone-700">DTEND</span> til start og slut. Tiderne er
-        dansk tid, fx <span className="font-medium text-stone-700">20270112T160000</span> for 12.
-        januar 2027 kl. 16:00. Kopiér en hel VEVENT-blok for hvert ekstra kursus.
+        Hver række er ét kursus. Udfyld{" "}
+        <span className="font-medium text-stone-700">Titel</span>,{" "}
+        <span className="font-medium text-stone-700">Dato</span> (fx 12-01-2027),{" "}
+        <span className="font-medium text-stone-700">Start</span> og{" "}
+        <span className="font-medium text-stone-700">Slut</span> (fx 16:00 og 20:00). Tiderne er
+        dansk tid. Slet eksempelrækkerne, før du importerer rigtige kurser.
       </p>
 
       <div className="mb-8 rounded-xl bg-stone-50 p-4">

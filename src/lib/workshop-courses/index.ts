@@ -60,3 +60,4 @@ export async function fetchWorkshopCourseCapacityBlocks(
 }
 
 export { parseIcsContent, isBookingIcsEvent } from "./parse-ics";
+export { parseCourseCsv } from "./parse-csv";
