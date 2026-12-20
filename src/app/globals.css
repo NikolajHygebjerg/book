@@ -22,3 +22,11 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
 }
+
+html.native-app header {
+  padding-top: env(safe-area-inset-top);
+}
+
+html.native-app footer {
+  padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));
+}

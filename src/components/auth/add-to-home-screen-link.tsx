@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useId, useState } from "react";
 import { detectAddToHomeGuide, type AddToHomeGuide } from "@/lib/add-to-home-screen";
+import { isNativeApp } from "@/lib/native-app";
 
 type Ctx = {
   open: boolean;
@@ -18,6 +19,10 @@ export function AddToHomeScreenProvider({ children }: { children: React.ReactNod
   const panelId = useId();
 
   useEffect(() => {
+    if (isNativeApp()) {
+      setGuide(null);
+      return;
+    }
     setGuide(detectAddToHomeGuide());
   }, []);
 
@@ -43,6 +48,14 @@ function useAddToHome() {
 
 export function AddToHomeScreenInlineLink() {
   const { open, toggle, panelId } = useAddToHome();
+  const [nativeApp, setNativeApp] = useState(false);
+
+  useEffect(() => {
+    setNativeApp(isNativeApp());
+  }, []);
+
+  if (nativeApp) return null;
+
   return (
     <button
       type="button"

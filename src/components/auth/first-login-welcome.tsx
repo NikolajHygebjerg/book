@@ -1,17 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AddToHomeScreenGuidePanel,
   AddToHomeScreenInlineLink,
   AddToHomeScreenProvider,
 } from "@/components/auth/add-to-home-screen-link";
+import { isNativeApp } from "@/lib/native-app";
 
 export function FirstLoginWelcome() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [nativeApp, setNativeApp] = useState(false);
+
+  useEffect(() => {
+    setNativeApp(isNativeApp());
+  }, []);
 
   const handleContinue = async () => {
     setLoading(true);
@@ -31,8 +37,15 @@ export function FirstLoginWelcome() {
       <div className="mx-auto w-full max-w-md text-center">
         <h1 className="text-2xl font-bold text-stone-900 tracking-tight">Velkommen</h1>
         <p className="mt-4 text-sm leading-relaxed text-stone-600">
-          Velkommen til bookingappen for åbent værksted. Nu kan du gemme siden som en webapp på din
-          telefon (<AddToHomeScreenInlineLink />) og du vil fremover kunne booke uden at logge ind.
+          {nativeApp ? (
+            "Velkommen til bookingappen for åbent værksted. Du er logget ind og kan booke med det samme."
+          ) : (
+            <>
+              Velkommen til bookingappen for åbent værksted. Nu kan du gemme siden som en webapp på
+              din telefon (<AddToHomeScreenInlineLink />) og du vil fremover kunne booke uden at
+              logge ind.
+            </>
+          )}
         </p>
         <AddToHomeScreenGuidePanel />
 

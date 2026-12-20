@@ -3,6 +3,7 @@ import { Geist } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { NativeAppShell } from "@/components/native/native-app-shell";
 import { AuthProvider } from "@/components/providers/auth-provider";
 
 const geist = Geist({
@@ -31,6 +32,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -38,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="da" className={`${geist.variable} h-full`}>
       <body className="min-h-full flex flex-col bg-white text-stone-900 antialiased">
         <AuthProvider>
+          <NativeAppShell />
           <Header />
           <main className="flex-1">{children}</main>
           <SiteFooter />

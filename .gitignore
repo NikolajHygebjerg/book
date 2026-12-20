@@ -41,3 +41,16 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+
+# Capacitor native build output
+ios/App/Pods
+ios/App/App/public
+ios/DerivedData
+android/.gradle
+android/app/build
+android/build
+android/captures
+android/app/src/main/assets/public
+android/local.properties
+*.keystore
+*.jks

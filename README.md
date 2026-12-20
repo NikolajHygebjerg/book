@@ -10,6 +10,7 @@ Bookingsystem til keramikværkstedet Begejstring. Erstatter Amelia WordPress-plu
 - **Stripe betaling** — engangsbetaling og månedlige abonnementer (kort + MobilePay)
 - **Brugerside** — profil, bookinghistorik, abonnementsstyring, slet konto
 - **PWA** — kan gemmes som webapp på telefon med persistent login
+- **Native apps** — Capacitor-projekter til iPhone og Android (se [MOBILE.md](./MOBILE.md))
 
 ## Tech stack
 
@@ -64,6 +65,8 @@ npm run dev
 ## Deployment
 
 Se **[DEPLOYMENT.md](./DEPLOYMENT.md)** for opsætning af automatisk deploy til `book.begejstring.dk` ved hver push til `main`.
+
+Native iPhone- og Android-apps bygges med Capacitor. Se **[MOBILE.md](./MOBILE.md)**.
 
 ## Priser (placeholder — kan ændres i `src/lib/config.ts`)
 

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Begejstring</string>
+    <string name="title_activity_main">Begejstring</string>
+    <string name="package_name">dk.begejstring.book</string>
+    <string name="custom_url_scheme">dk.begejstring.book</string>
+</resources>
