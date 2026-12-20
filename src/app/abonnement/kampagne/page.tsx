@@ -122,7 +122,7 @@ export default async function PromoSubscriptionPage({ searchParams }: PageProps)
         <h1 className="text-xl font-bold text-stone-900">Log ind for at fortsætte</h1>
         <p className="mt-2 text-stone-600">Du skal have en konto for at købe dette abonnement.</p>
         <Link
-          href={`/?callbackUrl=${encodeURIComponent(returnPath)}`}
+          href={`/login?callbackUrl=${encodeURIComponent(returnPath)}`}
           className="mt-6 inline-block rounded-xl bg-brand px-6 py-3 font-medium text-white hover:bg-brand-dark"
         >
           Log ind eller opret konto

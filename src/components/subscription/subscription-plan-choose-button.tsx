@@ -26,7 +26,7 @@ export function SubscriptionPlanChooseButton({
 
   if (!isLoggedIn) {
     return (
-      <Link href="/" className={buttonClass}>
+      <Link href="/login" className={buttonClass}>
         Log ind for at tegne
       </Link>
     );

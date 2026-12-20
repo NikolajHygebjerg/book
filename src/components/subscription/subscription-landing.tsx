@@ -109,8 +109,8 @@ export function SubscriptionLanding({
       {!isLoggedIn && (
         <p className="text-center text-sm text-stone-500">
           Har du allerede en konto?{" "}
-          <Link href="/" className="text-brand hover:text-brand-dark">
-            Log ind på forsiden
+          <Link href="/login" className="text-brand hover:text-brand-dark">
+            Log ind
           </Link>
         </p>
       )}

@@ -73,7 +73,7 @@ export function ForgotPasswordForm() {
       </form>
 
       <Link
-        href="/"
+        href="/login"
         className="mt-6 block w-full text-center text-sm text-brand hover:underline"
       >
         Tilbage til login

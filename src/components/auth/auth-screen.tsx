@@ -1,23 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { signIn } from "next-auth/react";
 
 type Mode = "login" | "register";
 
 export function AuthScreen({ initialMode = "login" }: { initialMode?: Mode }) {
-  const [mode, setMode] = useState<Mode>(initialMode);
+  const mode = initialMode;
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  const switchMode = (next: Mode) => {
-    setMode(next);
-    setError("");
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,6 +66,9 @@ export function AuthScreen({ initialMode = "login" }: { initialMode?: Mode }) {
 
   return (
     <div className="w-full max-w-sm">
+      <h1 className="mb-6 text-center text-xl font-semibold text-stone-900">
+        {mode === "login" ? "Log ind" : "Opret bruger"}
+      </h1>
       <form onSubmit={handleSubmit} className="space-y-4">
         {mode === "register" && (
           <div>
@@ -153,22 +152,26 @@ export function AuthScreen({ initialMode = "login" }: { initialMode?: Mode }) {
       </form>
 
       {mode === "login" ? (
-        <button
-          type="button"
-          onClick={() => switchMode("register")}
-          className="mt-6 w-full text-center text-sm text-brand hover:underline"
+        <Link
+          href="/register"
+          className="mt-6 block w-full text-center text-sm text-brand hover:underline"
         >
           Opret bruger
-        </button>
+        </Link>
       ) : (
-        <button
-          type="button"
-          onClick={() => switchMode("login")}
-          className="mt-6 w-full text-center text-sm text-brand hover:underline"
+        <Link
+          href="/login"
+          className="mt-6 block w-full text-center text-sm text-brand hover:underline"
         >
           Log ind
-        </button>
+        </Link>
       )}
+      <Link
+        href="/"
+        className="mt-3 block w-full text-center text-sm text-stone-500 hover:text-stone-800"
+      >
+        Tilbage
+      </Link>
     </div>
   );
 }
