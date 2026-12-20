@@ -6,7 +6,13 @@ import { signIn } from "next-auth/react";
 
 type Mode = "login" | "register";
 
-export function AuthScreen({ initialMode = "login" }: { initialMode?: Mode }) {
+export function AuthScreen({
+  initialMode = "login",
+  hideHeading = false,
+}: {
+  initialMode?: Mode;
+  hideHeading?: boolean;
+}) {
   const mode = initialMode;
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -66,9 +72,11 @@ export function AuthScreen({ initialMode = "login" }: { initialMode?: Mode }) {
 
   return (
     <div className="w-full max-w-sm">
-      <h1 className="mb-6 text-center text-xl font-semibold text-stone-900">
-        {mode === "login" ? "Log ind" : "Opret bruger"}
-      </h1>
+      {!hideHeading && (
+        <h1 className="mb-6 text-center text-xl font-semibold text-stone-900">
+          {mode === "login" ? "Log ind" : "Opret bruger"}
+        </h1>
+      )}
       <form onSubmit={handleSubmit} className="space-y-4">
         {mode === "register" && (
           <div>
