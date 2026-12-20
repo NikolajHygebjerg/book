@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Begejstring//Kursusimport//DA
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Begejstring kurser
+X-WR-TIMEZONE:Europe/Copenhagen
+BEGIN:VEVENT
+UID:eksempel-introkursus@book.begejstring.dk
+DTSTAMP:20261220T070000Z
+DTSTART;TZID=Europe/Copenhagen:20270112T160000
+DTEND;TZID=Europe/Copenhagen:20270112T200000
+SUMMARY:EKSEMPEL: Introkursus
+DESCRIPTION:Ret SUMMARY til kursusnavnet. Det navn vises i kalenderen. Ret DTSTART og DTEND til start og slut i dansk tid. Format: ÅÅÅÅMMDDTHHMMSS
+LOCATION:Ravnen 5\, 8410 Rønde
+END:VEVENT
+BEGIN:VEVENT
+UID:eksempel-keramikkursus@book.begejstring.dk
+DTSTAMP:20261220T070000Z
+DTSTART;TZID=Europe/Copenhagen:20270114T100000
+DTEND;TZID=Europe/Copenhagen:20270114T140000
+SUMMARY:EKSEMPEL: Keramikkursus for begyndere
+DESCRIPTION:Kopier hele VEVENT-blokken for hvert nyt kursus. Behold BEGIN:VEVENT og END:VEVENT. Slet eksempelkurserne før du importerer rigtige kurser.
+LOCATION:Ravnen 5\, 8410 Rønde
+END:VEVENT
+END:VCALENDAR

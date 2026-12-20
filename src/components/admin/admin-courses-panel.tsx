@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { format, parseISO } from "date-fns";
 import { da } from "date-fns/locale";
-import { Calendar, Trash2, Upload } from "lucide-react";
+import { Calendar, Download, Trash2, Upload } from "lucide-react";
 import { WORKSHOP_CONFIG } from "@/lib/config";
 import { CreateCourseForm } from "@/components/admin/create-course-form";
 
@@ -97,7 +97,8 @@ export function AdminCoursesPanel() {
           <h2 className="text-lg font-semibold text-stone-900">Kurser</h2>
           <p className="text-sm text-stone-500 mt-1">
             Kurser blokerer alle {WORKSHOP_CONFIG.maxCapacity} pladser i værkstedet i det angivne
-            tidsrum. Opret kurser manuelt eller importer fra en .ics-fil.
+            tidsrum. Kursusnavnet fra ICS-filen vises i kalenderen. Download skabelonen, ret
+            navn og tider, og importer filen.
           </p>
         </div>
       </div>
@@ -120,6 +121,14 @@ export function AdminCoursesPanel() {
             if (file) handleImportIcs(file);
           }}
         />
+        <a
+          href="/kursus-skabelon.ics"
+          download="kursus-skabelon.ics"
+          className="inline-flex items-center gap-2 rounded-xl border border-stone-200 px-4 py-2 text-sm text-stone-700 hover:bg-stone-50"
+        >
+          <Download className="h-4 w-4" />
+          Download ICS-skabelon
+        </a>
         <button
           type="button"
           disabled={saving}
@@ -130,6 +139,13 @@ export function AdminCoursesPanel() {
           Importer .ics-fil
         </button>
       </div>
+      <p className="mb-6 text-xs leading-relaxed text-stone-500">
+        I skabelonen skal du rette <span className="font-medium text-stone-700">SUMMARY</span> til
+        kursusnavnet og <span className="font-medium text-stone-700">DTSTART</span> /{" "}
+        <span className="font-medium text-stone-700">DTEND</span> til start og slut. Tiderne er
+        dansk tid, fx <span className="font-medium text-stone-700">20270112T160000</span> for 12.
+        januar 2027 kl. 16:00. Kopiér en hel VEVENT-blok for hvert ekstra kursus.
+      </p>
 
       <div className="mb-8 rounded-xl bg-stone-50 p-4">
         <h3 className="mb-4 text-sm font-semibold text-stone-900">Nyt kursus</h3>
