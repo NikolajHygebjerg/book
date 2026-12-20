@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { auth, signOut } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { resolveSessionUserId } from "@/lib/session-user";
 import { Logo } from "@/components/layout/logo";
 import { AuthScreen } from "@/components/auth/auth-screen";
@@ -14,7 +14,7 @@ export default async function LoginPage({
   if (session) {
     const userId = await resolveSessionUserId(session);
     if (!userId) {
-      await signOut({ redirectTo: "/" });
+      redirect("/api/session/clear");
     }
     redirect("/book");
   }

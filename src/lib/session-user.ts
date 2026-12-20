@@ -1,6 +1,5 @@
 import type { Session } from "next-auth";
 import { redirect } from "next/navigation";
-import { signOut } from "@/lib/auth";
 import { db } from "@/lib/db";
 
 /** Resolve a DB user id from session (JWT id or email fallback). */
@@ -30,8 +29,7 @@ export async function resolveSessionUserId(
 export async function requireSessionUserId(session: Session): Promise<string> {
   const id = await resolveSessionUserId(session);
   if (!id) {
-    await signOut({ redirectTo: "/" });
-    redirect("/");
+    redirect("/api/session/clear");
   }
   return id;
 }
