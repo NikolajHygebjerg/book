@@ -13,6 +13,12 @@ const registerSchema = z.object({
     .optional()
     .transform((value) => (value ? value : undefined)),
   password: z.string().min(6, "Adgangskode skal være mindst 6 tegn"),
+  hasTakenCourse: z.literal(true, {
+    error: "Du skal bekræfte, at du har taget et kursus",
+  }),
+  acceptsMembership: z.literal(true, {
+    error: "Du skal acceptere medlemsvilkårene for at oprette en bruger",
+  }),
 });
 
 export const runtime = "nodejs";
@@ -44,6 +50,7 @@ export async function POST(request: Request) {
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
+    const now = new Date();
 
     const user = await db.user.create({
       data: {
@@ -52,6 +59,8 @@ export async function POST(request: Request) {
         phone: phone || null,
         passwordHash,
         isAdmin: isAdminEmail(normalizedEmail),
+        membershipAcceptedAt: now,
+        courseRequirementConfirmedAt: now,
       },
       select: {
         id: true,

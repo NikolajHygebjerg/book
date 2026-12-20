@@ -9,6 +9,10 @@ export function SiteFooter() {
           <Link href="/privatlivspolitik" className="hover:text-stone-700 transition-colors">
             Privatlivspolitik
           </Link>
+          <span className="mx-2 text-stone-300">·</span>
+          <Link href="/medlemsvilkaar" className="hover:text-stone-700 transition-colors">
+            Medlemsvilkår
+          </Link>
         </p>
       </div>
     </footer>
