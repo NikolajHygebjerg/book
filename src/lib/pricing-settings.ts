@@ -15,6 +15,7 @@ export type SubscriptionPlanSettings = {
 export type PricingSettings = {
   bookingHourPrices: Record<number, number>;
   potteryWheelPerHourOre: number;
+  showMostPopularBadge: boolean;
   subscriptions: Record<SubscriptionPlanKey, SubscriptionPlanSettings>;
 };
 
@@ -27,6 +28,7 @@ function defaultSettings(): PricingSettings {
   return {
     bookingHourPrices,
     potteryWheelPerHourOre: PRICING.potteryWheelPerHourOre,
+    showMostPopularBadge: true,
     subscriptions: {
       BASIS: {
         ...PRICING.subscriptions.BASIS,
@@ -171,6 +173,7 @@ export async function getPricingSettings(): Promise<PricingSettings> {
     return {
       bookingHourPrices,
       potteryWheelPerHourOre: config.potteryWheelPerHourOre,
+      showMostPopularBadge: config.showMostPopularBadge !== false,
       subscriptions,
     };
   } catch (error) {
@@ -182,6 +185,7 @@ export async function getPricingSettings(): Promise<PricingSettings> {
 export type PricingUpdateInput = {
   bookingHourPrices: Record<number, number>;
   potteryWheelPerHourOre: number;
+  showMostPopularBadge: boolean;
   subscriptions: Record<
     SubscriptionPlanKey,
     {
@@ -200,9 +204,11 @@ export async function updatePricingSettings(input: PricingUpdateInput): Promise<
     create: {
       id: "default",
       potteryWheelPerHourOre: input.potteryWheelPerHourOre,
+      showMostPopularBadge: input.showMostPopularBadge,
     },
     update: {
       potteryWheelPerHourOre: input.potteryWheelPerHourOre,
+      showMostPopularBadge: input.showMostPopularBadge,
     },
   });
 

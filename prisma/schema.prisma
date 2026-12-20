@@ -206,6 +206,7 @@ model Payment {
 model PricingConfig {
   id                     String   @id @default("default")
   potteryWheelPerHourOre Int      @default(1000)
+  showMostPopularBadge   Boolean  @default(true)
   updatedAt              DateTime @updatedAt
 }
 

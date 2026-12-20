@@ -51,17 +51,20 @@ export function SubscriptionLanding({
       <section className="grid gap-4 sm:grid-cols-3 max-w-4xl mx-auto">
         {PLAN_ORDER.map((key) => {
           const plan = pricing.subscriptions[key];
-          const { highlight } = PLAN_META[key];
+          const showMostPopularBadge = pricing.showMostPopularBadge !== false;
+          const highlight = showMostPopularBadge && PLAN_META[key].highlight;
 
           return (
             <div key={key} className="flex flex-col h-full">
-              <div className="mb-3 min-h-[1.625rem]">
-                {highlight ? (
-                  <span className="inline-block w-fit rounded-full bg-brand px-3 py-0.5 text-xs font-medium text-white">
-                    Mest populær
-                  </span>
-                ) : null}
-              </div>
+              {showMostPopularBadge ? (
+                <div className="mb-3 min-h-[1.625rem]">
+                  {highlight ? (
+                    <span className="inline-block w-fit rounded-full bg-brand px-3 py-0.5 text-xs font-medium text-white">
+                      Mest populær
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
               <div
                 className={`rounded-2xl border-2 p-6 flex flex-col flex-1 ${
                   highlight

@@ -12,6 +12,7 @@ import { PricingSettings } from "@/lib/pricing-settings";
 
 type FormState = {
   potteryWheelPerHourOre: number;
+  showMostPopularBadge: boolean;
   bookingHourPrices: Record<number, number>;
   subscriptions: Record<
     SubscriptionPlanKey,
@@ -28,6 +29,7 @@ type FormState = {
 function toFormState(pricing: PricingSettings): FormState {
   return {
     potteryWheelPerHourOre: pricing.potteryWheelPerHourOre,
+    showMostPopularBadge: pricing.showMostPopularBadge,
     bookingHourPrices: { ...pricing.bookingHourPrices },
     subscriptions: {
       BASIS: {
@@ -74,6 +76,7 @@ export function AdminPricingEditor({ initialPricing }: { initialPricing: Pricing
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         potteryWheelPerHourOre: form.potteryWheelPerHourOre,
+        showMostPopularBadge: form.showMostPopularBadge,
         bookingHourPrices: Object.fromEntries(
           WORKSHOP_CONFIG.bookingHourOptions.map((hours) => [
             String(hours),
@@ -175,6 +178,27 @@ export function AdminPricingEditor({ initialPricing }: { initialPricing: Pricing
 
       <section className="space-y-6">
         <h2 className="text-lg font-semibold text-stone-900">Abonnementer</h2>
+        <label className="flex items-start gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+          <input
+            type="checkbox"
+            checked={form.showMostPopularBadge}
+            onChange={(e) =>
+              setForm((prev) => ({
+                ...prev,
+                showMostPopularBadge: e.target.checked,
+              }))
+            }
+            className="mt-1 h-4 w-4 rounded border-stone-300 text-brand focus:ring-brand"
+          />
+          <span>
+            <span className="block text-sm font-medium text-stone-900">
+              Vis «Mest populær» på abonnementsoversigten
+            </span>
+            <span className="mt-1 block text-sm text-stone-500">
+              Når den er slået til, fremhæves Plus-abonnementet med mærket «Mest populær».
+            </span>
+          </span>
+        </label>
         {PLAN_KEYS.map((planKey) => {
           const plan = form.subscriptions[planKey];
           const isUnlimited = plan.hoursPerMonth === "unlimited";
