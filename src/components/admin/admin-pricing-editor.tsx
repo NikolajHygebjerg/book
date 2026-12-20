@@ -13,6 +13,8 @@ import { PricingSettings } from "@/lib/pricing-settings";
 type FormState = {
   potteryWheelPerHourOre: number;
   showMostPopularBadge: boolean;
+  showIntroOffer: boolean;
+  introOfferNotice: string;
   bookingHourPrices: Record<number, number>;
   subscriptions: Record<
     SubscriptionPlanKey,
@@ -30,6 +32,8 @@ function toFormState(pricing: PricingSettings): FormState {
   return {
     potteryWheelPerHourOre: pricing.potteryWheelPerHourOre,
     showMostPopularBadge: pricing.showMostPopularBadge,
+    showIntroOffer: pricing.showIntroOffer,
+    introOfferNotice: pricing.introOfferNotice,
     bookingHourPrices: { ...pricing.bookingHourPrices },
     subscriptions: {
       BASIS: {
@@ -77,6 +81,8 @@ export function AdminPricingEditor({ initialPricing }: { initialPricing: Pricing
       body: JSON.stringify({
         potteryWheelPerHourOre: form.potteryWheelPerHourOre,
         showMostPopularBadge: form.showMostPopularBadge,
+        showIntroOffer: form.showIntroOffer,
+        introOfferNotice: form.introOfferNotice,
         bookingHourPrices: Object.fromEntries(
           WORKSHOP_CONFIG.bookingHourOptions.map((hours) => [
             String(hours),
@@ -199,6 +205,43 @@ export function AdminPricingEditor({ initialPricing }: { initialPricing: Pricing
             </span>
           </span>
         </label>
+        <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm space-y-4">
+          <label className="flex items-start gap-3">
+            <input
+              type="checkbox"
+              checked={form.showIntroOffer}
+              onChange={(e) =>
+                setForm((prev) => ({
+                  ...prev,
+                  showIntroOffer: e.target.checked,
+                }))
+              }
+              className="mt-1 h-4 w-4 rounded border-stone-300 text-brand focus:ring-brand"
+            />
+            <span>
+              <span className="block text-sm font-medium text-stone-900">
+                Vis introduktionstilbud på abonnementerne
+              </span>
+              <span className="mt-1 block text-sm text-stone-500">
+                Når den er slået til, vises mærket «Introduktionstilbud» og teksten nedenfor.
+              </span>
+            </span>
+          </label>
+          <label className="block">
+            <span className="text-sm font-medium text-stone-700">Tekst om introduktionstilbud</span>
+            <textarea
+              rows={4}
+              value={form.introOfferNotice}
+              onChange={(e) =>
+                setForm((prev) => ({
+                  ...prev,
+                  introOfferNotice: e.target.value,
+                }))
+              }
+              className="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light"
+            />
+          </label>
+        </div>
         {PLAN_KEYS.map((planKey) => {
           const plan = form.subscriptions[planKey];
           const isUnlimited = plan.hoursPerMonth === "unlimited";

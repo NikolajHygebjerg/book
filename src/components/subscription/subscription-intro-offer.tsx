@@ -1,7 +1,4 @@
-import {
-  SUBSCRIPTION_INTRO_OFFER_LABEL,
-  SUBSCRIPTION_INTRO_OFFER_NOTICE,
-} from "@/lib/config";
+import { SUBSCRIPTION_INTRO_OFFER_LABEL } from "@/lib/config";
 
 export function SubscriptionIntroOfferBadge() {
   return (
@@ -11,8 +8,12 @@ export function SubscriptionIntroOfferBadge() {
   );
 }
 
-export function SubscriptionIntroOfferNotice({ className = "" }: { className?: string }) {
-  return (
-    <p className={`text-sm text-stone-600 ${className}`.trim()}>{SUBSCRIPTION_INTRO_OFFER_NOTICE}</p>
-  );
+export function SubscriptionIntroOfferNotice({
+  text,
+  className = "",
+}: {
+  text: string;
+  className?: string;
+}) {
+  return <p className={`text-sm text-stone-600 ${className}`.trim()}>{text}</p>;
 }

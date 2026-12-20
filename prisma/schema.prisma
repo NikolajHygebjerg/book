@@ -207,6 +207,8 @@ model PricingConfig {
   id                     String   @id @default("default")
   potteryWheelPerHourOre Int      @default(1000)
   showMostPopularBadge   Boolean  @default(true)
+  showIntroOffer         Boolean  @default(true)
+  introOfferNotice       String   @default("Introduktionstilbud — Vi evaluerer løsningen i marts 2027 og vurderer om priserne fungerer. Hvis priserne stiger får alle abonnenter selvfølgeligt besked og mulighed for at opsige abonnementet inden vi opkræver højere beløb.")
   updatedAt              DateTime @updatedAt
 }
 

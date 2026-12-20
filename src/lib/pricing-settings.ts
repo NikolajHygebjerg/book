@@ -2,7 +2,12 @@ import { unstable_noStore as noStore } from "next/cache";
 import { SubscriptionPlan } from "@/generated/prisma/client";
 import { PROMO_PLAN } from "@/lib/promo-subscription";
 import { db } from "./db";
-import { PRICING, SubscriptionPlanKey, WORKSHOP_CONFIG } from "./config";
+import {
+  PRICING,
+  SUBSCRIPTION_INTRO_OFFER_NOTICE,
+  SubscriptionPlanKey,
+  WORKSHOP_CONFIG,
+} from "./config";
 
 export type SubscriptionPlanSettings = {
   name: string;
@@ -16,6 +21,8 @@ export type PricingSettings = {
   bookingHourPrices: Record<number, number>;
   potteryWheelPerHourOre: number;
   showMostPopularBadge: boolean;
+  showIntroOffer: boolean;
+  introOfferNotice: string;
   subscriptions: Record<SubscriptionPlanKey, SubscriptionPlanSettings>;
 };
 
@@ -29,6 +36,8 @@ function defaultSettings(): PricingSettings {
     bookingHourPrices,
     potteryWheelPerHourOre: PRICING.potteryWheelPerHourOre,
     showMostPopularBadge: true,
+    showIntroOffer: true,
+    introOfferNotice: SUBSCRIPTION_INTRO_OFFER_NOTICE,
     subscriptions: {
       BASIS: {
         ...PRICING.subscriptions.BASIS,
@@ -174,6 +183,8 @@ export async function getPricingSettings(): Promise<PricingSettings> {
       bookingHourPrices,
       potteryWheelPerHourOre: config.potteryWheelPerHourOre,
       showMostPopularBadge: config.showMostPopularBadge !== false,
+      showIntroOffer: config.showIntroOffer !== false,
+      introOfferNotice: config.introOfferNotice?.trim() || SUBSCRIPTION_INTRO_OFFER_NOTICE,
       subscriptions,
     };
   } catch (error) {
@@ -186,6 +197,8 @@ export type PricingUpdateInput = {
   bookingHourPrices: Record<number, number>;
   potteryWheelPerHourOre: number;
   showMostPopularBadge: boolean;
+  showIntroOffer: boolean;
+  introOfferNotice: string;
   subscriptions: Record<
     SubscriptionPlanKey,
     {
@@ -205,10 +218,14 @@ export async function updatePricingSettings(input: PricingUpdateInput): Promise<
       id: "default",
       potteryWheelPerHourOre: input.potteryWheelPerHourOre,
       showMostPopularBadge: input.showMostPopularBadge,
+      showIntroOffer: input.showIntroOffer,
+      introOfferNotice: input.introOfferNotice,
     },
     update: {
       potteryWheelPerHourOre: input.potteryWheelPerHourOre,
       showMostPopularBadge: input.showMostPopularBadge,
+      showIntroOffer: input.showIntroOffer,
+      introOfferNotice: input.introOfferNotice,
     },
   });
 

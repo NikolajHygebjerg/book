@@ -22,6 +22,8 @@ const subscriptionSchema = z.object({
 const updateSchema = z.object({
   potteryWheelPerHourOre: z.number().int().min(0),
   showMostPopularBadge: z.boolean(),
+  showIntroOffer: z.boolean(),
+  introOfferNotice: z.string().trim().min(1).max(1000),
   bookingHourPrices: z.record(z.string(), z.number().int().min(0)),
   subscriptions: z.object({
     BASIS: subscriptionSchema,
@@ -64,6 +66,8 @@ export async function PATCH(request: Request) {
     const pricing = await updatePricingSettings({
       potteryWheelPerHourOre: parsed.data.potteryWheelPerHourOre,
       showMostPopularBadge: parsed.data.showMostPopularBadge,
+      showIntroOffer: parsed.data.showIntroOffer,
+      introOfferNotice: parsed.data.introOfferNotice,
       bookingHourPrices,
       subscriptions: parsed.data.subscriptions,
     });

@@ -45,7 +45,12 @@ export function SubscriptionLanding({
           når det passer dig (når der ikke er kurser i værkstedet), og betal kun for de timer du
           bruger udover abonnementet.
         </p>
-        <SubscriptionIntroOfferNotice className="mt-4 max-w-xl mx-auto" />
+        {pricing.showIntroOffer !== false && pricing.introOfferNotice ? (
+          <SubscriptionIntroOfferNotice
+            text={pricing.introOfferNotice}
+            className="mt-4 max-w-xl mx-auto"
+          />
+        ) : null}
       </section>
 
       <section className="grid gap-4 sm:grid-cols-3 max-w-4xl mx-auto">
@@ -72,7 +77,7 @@ export function SubscriptionLanding({
                     : "border-stone-200 bg-white"
                 }`}
               >
-              <SubscriptionIntroOfferBadge />
+              {pricing.showIntroOffer !== false ? <SubscriptionIntroOfferBadge /> : null}
               <h2 className="font-semibold text-stone-900 text-lg">{plan.name}</h2>
               <SubscriptionPlanPrice
                 monthlyPriceOre={plan.monthlyPriceOre}

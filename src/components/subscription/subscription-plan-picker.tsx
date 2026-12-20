@@ -59,7 +59,9 @@ export function SubscriptionPlanPicker({
   return (
     <div className={className}>
       <h3 className="text-base font-semibold text-stone-900 mb-2">{heading}</h3>
-      {showIntroNotice && <SubscriptionIntroOfferNotice className="mb-4" />}
+      {showIntroNotice && pricing.showIntroOffer !== false && pricing.introOfferNotice ? (
+        <SubscriptionIntroOfferNotice text={pricing.introOfferNotice} className="mb-4" />
+      ) : null}
       <div className="grid gap-4 sm:grid-cols-3">
         {PLAN_ORDER.map((key) => {
           const plan = pricing.subscriptions[key];
@@ -75,7 +77,7 @@ export function SubscriptionPlanPicker({
 
           const cardContent = (
             <>
-              <SubscriptionIntroOfferBadge />
+              {pricing.showIntroOffer !== false ? <SubscriptionIntroOfferBadge /> : null}
               <h4 className="font-semibold text-stone-900">{plan.name}</h4>
               <SubscriptionPlanPrice
                 monthlyPriceOre={plan.monthlyPriceOre}

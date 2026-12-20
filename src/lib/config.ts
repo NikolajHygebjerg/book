@@ -61,7 +61,7 @@ export const PRICING = {
 export const SUBSCRIPTION_INTRO_OFFER_LABEL = "Introduktionstilbud";
 
 export const SUBSCRIPTION_INTRO_OFFER_NOTICE =
-  "Introduktionstilbud — prisen kan stige om ca. 3 måneder, når vi har evalueret løsningen.";
+  "Introduktionstilbud — Vi evaluerer løsningen i marts 2027 og vurderer om priserne fungerer. Hvis priserne stiger får alle abonnenter selvfølgeligt besked og mulighed for at opsige abonnementet inden vi opkræver højere beløb.";
 
 export type SubscriptionPlanKey = keyof typeof PRICING.subscriptions;
 
