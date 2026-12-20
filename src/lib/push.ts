@@ -25,7 +25,45 @@ const APNS_BUNDLE_ID = process.env.APNS_BUNDLE_ID?.trim() || "dk.begejstring.boo
 const ANDROID_CHANNEL_ID = "begejstring";
 
 function normalizePrivateKey(value: string): string {
-  return value.replace(/\\n/g, "\n").trim();
+  let key = value.trim();
+
+  if (
+    (key.startsWith('"') && key.endsWith('"')) ||
+    (key.startsWith("'") && key.endsWith("'"))
+  ) {
+    key = key.slice(1, -1).trim();
+  }
+
+  key = key.replace(/\\n/g, "\n").replace(/\r\n/g, "\n").trim();
+
+  if (!key.includes("BEGIN") && /^[A-Za-z0-9+/=\s]+$/.test(key)) {
+    try {
+      const decoded = Buffer.from(key.replace(/\s+/g, ""), "base64").toString("utf8").trim();
+      if (decoded.includes("BEGIN")) {
+        key = decoded.replace(/\\n/g, "\n").replace(/\r\n/g, "\n").trim();
+      }
+    } catch {
+      // Keep the original value and let key parsing report the failure.
+    }
+  }
+
+  const pem = key.match(/-----BEGIN ([^-]+)-----([\s\S]*?)-----END \1-----/);
+  if (!pem) return key;
+
+  const label = pem[1].trim();
+  const body = pem[2].replace(/\s+/g, "");
+  const lines = body.match(/.{1,64}/g) ?? [];
+  return `-----BEGIN ${label}-----\n${lines.join("\n")}\n-----END ${label}-----`;
+}
+
+function assertPrivateKey(privateKey: string, label: string): void {
+  try {
+    createPrivateKey(privateKey);
+  } catch {
+    throw new Error(
+      `${label} kunne ikke læses. Indsæt hele nøglefilen, eller gem den som base64 uden linjeskift.`
+    );
+  }
 }
 
 function readFirebaseServiceAccount(): ServiceAccount | null {
@@ -69,7 +107,7 @@ function readApnsConfig(): {
 } | null {
   const keyId = process.env.APNS_KEY_ID?.trim();
   const teamId = process.env.APNS_TEAM_ID?.trim();
-  const privateKey = process.env.APNS_PRIVATE_KEY?.trim();
+  const privateKey = process.env.APNS_PRIVATE_KEY?.trim() || process.env.APNS_PRIVATE_KEY_BASE64?.trim();
   if (!keyId || !teamId || !privateKey) return null;
 
   const productionEnv = process.env.APNS_PRODUCTION?.trim().toLowerCase();
@@ -103,6 +141,8 @@ function getFirebaseMessaging() {
     throw new Error("Firebase er ikke konfigureret til Android-push");
   }
 
+  assertPrivateKey(account.privateKey, "Firebase-nøglen");
+
   if (getApps().length === 0) {
     initializeApp({
       credential: cert({
@@ -129,6 +169,7 @@ function createApnsJwt(config: { keyId: string; teamId: string; privateKey: stri
     })
   );
   const unsigned = `${header}.${payload}`;
+  assertPrivateKey(config.privateKey, "APNs-nøglen");
   const key: KeyObject = createPrivateKey(config.privateKey);
   const signature = createSign("SHA256").update(unsigned).sign({
     key,
@@ -137,12 +178,13 @@ function createApnsJwt(config: { keyId: string; teamId: string; privateKey: stri
   return `${unsigned}.${base64Url(signature)}`;
 }
 
-function sendApnsNotification(
+function sendApnsNotificationToHost(
   token: string,
   payload: PushPayload,
-  config: NonNullable<ReturnType<typeof readApnsConfig>>
-): Promise<{ ok: boolean; invalidToken: boolean }> {
-  const host = config.production ? "api.push.apple.com" : "api.sandbox.push.apple.com";
+  config: NonNullable<ReturnType<typeof readApnsConfig>>,
+  production: boolean
+): Promise<{ ok: boolean; invalidToken: boolean; badEnvironment: boolean }> {
+  const host = production ? "api.push.apple.com" : "api.sandbox.push.apple.com";
   const jwt = createApnsJwt(config);
   const body = JSON.stringify({
     aps: {
@@ -156,12 +198,12 @@ function sendApnsNotification(
 
   return new Promise((resolve) => {
     const client = http2.connect(`https://${host}`);
-    const finish = (result: { ok: boolean; invalidToken: boolean }) => {
+    const finish = (result: { ok: boolean; invalidToken: boolean; badEnvironment: boolean }) => {
       client.close();
       resolve(result);
     };
 
-    client.on("error", () => finish({ ok: false, invalidToken: false }));
+    client.on("error", () => finish({ ok: false, invalidToken: false, badEnvironment: false }));
 
     const request = client.request({
       ":method": "POST",
@@ -183,23 +225,37 @@ function sendApnsNotification(
     request.on("data", (chunk) => {
       responseBody += chunk;
     });
-    request.on("error", () => finish({ ok: false, invalidToken: false }));
+    request.on("error", () => finish({ ok: false, invalidToken: false, badEnvironment: false }));
     request.on("end", () => {
       if (status === 200) {
-        finish({ ok: true, invalidToken: false });
+        finish({ ok: true, invalidToken: false, badEnvironment: false });
         return;
       }
 
+      const badEnvironment = responseBody.includes("BadDeviceToken");
       const invalidToken =
         status === 410 ||
-        responseBody.includes("BadDeviceToken") ||
         responseBody.includes("Unregistered") ||
         responseBody.includes("DeviceTokenNotForTopic");
-      finish({ ok: false, invalidToken });
+      finish({ ok: false, invalidToken, badEnvironment });
     });
 
     request.end(body);
   });
+}
+
+async function sendApnsNotification(
+  token: string,
+  payload: PushPayload,
+  config: NonNullable<ReturnType<typeof readApnsConfig>>
+): Promise<{ ok: boolean; invalidToken: boolean }> {
+  const first = await sendApnsNotificationToHost(token, payload, config, config.production);
+  if (first.ok || !first.badEnvironment) {
+    return { ok: first.ok, invalidToken: first.invalidToken };
+  }
+
+  const fallback = await sendApnsNotificationToHost(token, payload, config, !config.production);
+  return { ok: fallback.ok, invalidToken: fallback.invalidToken };
 }
 
 async function sendAndroidNotification(

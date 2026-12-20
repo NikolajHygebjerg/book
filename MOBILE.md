@@ -60,8 +60,8 @@ Når en bruger er logget ind i appen, beder den om lov til notifikationer og gem
 ### iPhone
 
 1. Slå Push Notifications til på App ID `dk.begejstring.book` i Apple Developer.
-2. Opret en APNs Auth Key (.p8) og sæt `APNS_KEY_ID`, `APNS_TEAM_ID` og `APNS_PRIVATE_KEY` på Vercel.
-3. Brug `APNS_PRODUCTION=false` til development-builds og `true` til App Store/TestFlight.
+2. Opret en APNs Auth Key (.p8) og sæt `APNS_KEY_ID`, `APNS_TEAM_ID` og `APNS_PRIVATE_KEY` på Vercel. Hvis Vercel fjerner linjeskiftene, kan du i stedet sætte `APNS_PRIVATE_KEY_BASE64` til `base64` af hele `.p8`-filen.
+3. Brug `APNS_PRODUCTION=false` til development-builds og `true` til App Store/TestFlight. Serveren prøver automatisk det andet Apple-miljø, hvis tokenet hører til det.
 
 Uden `google-services.json` kan Android-appen stadig bygges, men den kan ikke registrere push. Uden server-nøglerne kan admin stadig sende mails, mens push giver en tydelig fejl.
 

@@ -58,6 +58,7 @@ Admin kan sende mail eller push fra `/admin/brugere`. Push kræver ekstra nøgle
 | `APNS_KEY_ID` | Apple APNs key ID |
 | `APNS_TEAM_ID` | Apple Team ID |
 | `APNS_PRIVATE_KEY` | Indholdet af APNs `.p8`-nøglen |
+| `APNS_PRIVATE_KEY_BASE64` | Valgfri base64 af `.p8`-filen, hvis linjeskift forsvinder |
 | `APNS_PRODUCTION` | `true` i produktion |
 
 Se `MOBILE.md` for `google-services.json` og Apple Push-capability.
