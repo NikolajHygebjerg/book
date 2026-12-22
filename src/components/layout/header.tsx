@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { isAdminSession } from "@/lib/admin";
+import { getChatSettings } from "@/lib/chat";
 import { Logo } from "./logo";
 import { HeaderAccountMenu } from "./header-account-menu";
 
 export async function Header() {
   const session = await auth();
   const isAdmin = isAdminSession(session);
+  const chatSettings = session?.user ? await getChatSettings() : { chatEnabled: false };
+  const showChat = Boolean(session?.user) && (chatSettings.chatEnabled || isAdmin);
 
   return (
     <header className="border-b border-stone-100 bg-white sticky top-0 z-50">
@@ -26,6 +29,14 @@ export async function Header() {
           >
             Abonnement
           </Link>
+          {showChat && (
+            <Link
+              href="/chat"
+              className="text-stone-600 hover:text-stone-900 transition-colors font-medium"
+            >
+              Chat
+            </Link>
+          )}
           {isAdmin && (
             <>
               <Link

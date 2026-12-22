@@ -75,7 +75,18 @@ export function NativeAppShell() {
     const registrationError = PushNotifications.addListener("registrationError", () => undefined);
     const actionPerformed = PushNotifications.addListener(
       "pushNotificationActionPerformed",
-      () => {
+      (event) => {
+        const data = event.notification.data ?? {};
+        const thread = typeof data.thread === "string" ? data.thread : "";
+        const url = typeof data.url === "string" ? data.url : "";
+        if (url.startsWith("/chat")) {
+          router.push(url);
+          return;
+        }
+        if (thread) {
+          router.push(`/chat?thread=${encodeURIComponent(thread)}`);
+          return;
+        }
         router.push("/min-side");
       }
     );

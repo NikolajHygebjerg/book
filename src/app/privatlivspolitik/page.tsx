@@ -11,7 +11,7 @@ export default function PrivatlivspolitikPage() {
     <div className="px-4 py-12">
       <div className="mx-auto max-w-2xl">
         <h1 className="text-2xl font-bold text-stone-900">Privatlivspolitik</h1>
-        <p className="mt-2 text-sm text-stone-500">Sidst opdateret: 20. december 2026</p>
+        <p className="mt-2 text-sm text-stone-500">Sidst opdateret: 22. december 2026</p>
 
         <div className="mt-8 space-y-8 text-stone-700">
           <section>
@@ -39,6 +39,10 @@ export default function PrivatlivspolitikPage() {
               <li>
                 Push-enhedstoken og platform (iPhone eller Android), når du bruger appen og
                 tillader notifikationer, så vi kan sende pushbeskeder
+              </li>
+              <li>
+                Chatbeskeder og billeder, som du skriver i de fælles tråde Brændinger og Generel
+                snak. Dit navn vises automatisk sammen med beskeden
               </li>
             </ul>
           </section>

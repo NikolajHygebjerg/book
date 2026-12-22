@@ -50,6 +50,11 @@ enum PushPlatform {
   ANDROID
 }
 
+enum ChatThread {
+  BRAENDINGER
+  GENEREL
+}
+
 model User {
   id            String    @id @default(cuid())
   name          String
@@ -74,6 +79,28 @@ model User {
   passwordResetTokens  PasswordResetToken[]
   wooCheckoutSessions  WooCheckoutSession[]
   pushDevices          PushDevice[]
+  chatMessages         ChatMessage[]
+}
+
+model AppSettings {
+  id          String   @id @default("default")
+  chatEnabled Boolean  @default(true)
+  updatedAt   DateTime @updatedAt
+}
+
+model ChatMessage {
+  id            String     @id @default(cuid())
+  thread        ChatThread
+  userId        String
+  body          String     @default("")
+  imageBytes    Bytes?
+  imageMimeType String?
+  createdAt     DateTime   @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([thread, createdAt])
+  @@index([userId])
 }
 
 model PushDevice {

@@ -4,9 +4,11 @@ import { auth } from "@/lib/auth";
 import { isAdminSession } from "@/lib/admin";
 import { getPricingSettings } from "@/lib/pricing-settings";
 import { getAdminAnalytics } from "@/lib/admin-analytics";
+import { getChatSettings } from "@/lib/chat";
 import { AdminPricingEditor } from "@/components/admin/admin-pricing-editor";
 import { AdminAnalyticsPanel } from "@/components/admin/admin-analytics-panel";
 import { AdminCoursesPanel } from "@/components/admin/admin-courses-panel";
+import { AdminChatToggle } from "@/components/admin/admin-chat-toggle";
 
 export default async function AdminPage() {
   const session = await auth();
@@ -31,9 +33,10 @@ export default async function AdminPage() {
     );
   }
 
-  const [pricing, analytics] = await Promise.all([
+  const [pricing, analytics, chatSettings] = await Promise.all([
     getPricingSettings(),
     getAdminAnalytics(),
+    getChatSettings(),
   ]);
 
   return (
@@ -56,6 +59,7 @@ export default async function AdminPage() {
             Åbn brugere
           </Link>
         </section>
+        <AdminChatToggle initialEnabled={chatSettings.chatEnabled} />
         <AdminCoursesPanel />
         <AdminPricingEditor initialPricing={pricing} />
       </div>

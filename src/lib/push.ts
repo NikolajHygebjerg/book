@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 export type PushPayload = {
   title: string;
   body: string;
+  data?: Record<string, string>;
 };
 
 type PushDeviceRecord = {
@@ -313,6 +314,7 @@ function sendApnsNotificationToHost(
       },
       sound: "default",
     },
+    ...(payload.data ?? {}),
   });
 
   return new Promise((resolve) => {
@@ -445,6 +447,7 @@ async function sendAndroidNotification(
         title: payload.title,
         body: payload.body,
       },
+      data: payload.data,
       android: {
         priority: "high",
         notification: {
