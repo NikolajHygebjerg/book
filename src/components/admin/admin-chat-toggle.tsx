@@ -35,7 +35,7 @@ export function AdminChatToggle({ initialEnabled }: { initialEnabled: boolean })
     <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
       <h2 className="text-lg font-semibold text-stone-900">Chat</h2>
       <p className="mt-1 text-sm text-stone-500">
-        Slå den fælles chat til eller fra for alle brugere. Trådene Brændinger og Generel snak følger samme kontakt.
+        Slå chatten til eller fra for alle brugere. Trådene Brændinger, Generel snak og Skriv til værkstedet følger samme kontakt.
       </p>
       <button
         type="button"

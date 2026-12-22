@@ -3,8 +3,10 @@ import { z } from "zod";
 import { requireAdminSession } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { escapeHtml } from "@/lib/admin-users";
+import { addWorkshopMessagesFromAdmin } from "@/lib/chat";
 import { sendEmail } from "@/lib/email";
 import { sendPushToUsers } from "@/lib/push";
+import { resolveSessionUserId } from "@/lib/session-user";
 
 export const runtime = "nodejs";
 
@@ -52,6 +54,16 @@ export async function POST(request: Request) {
 
     if (recipients.length === 0) {
       return NextResponse.json({ error: "Ingen modtagere fundet" }, { status: 404 });
+    }
+
+    const adminUserId = await resolveSessionUserId(session);
+    if (adminUserId) {
+      await addWorkshopMessagesFromAdmin({
+        adminUserId,
+        recipientIds: recipients.map((recipient) => recipient.id),
+        subject,
+        message,
+      });
     }
 
     if (channel === "push") {

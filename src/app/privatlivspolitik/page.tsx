@@ -42,7 +42,9 @@ export default function PrivatlivspolitikPage() {
               </li>
               <li>
                 Chatbeskeder og billeder, som du skriver i de fælles tråde Brændinger og Generel
-                snak. Dit navn vises automatisk sammen med beskeden
+                snak, samt i den private tråd Skriv til værkstedet. Dit navn vises automatisk
+                sammen med beskeden. Beskeder til værkstedet kan læses af værkstedets
+                administratorer
               </li>
             </ul>
           </section>

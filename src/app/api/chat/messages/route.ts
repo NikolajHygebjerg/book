@@ -3,7 +3,10 @@ import { auth } from "@/lib/auth";
 import { isAdminSession } from "@/lib/admin";
 import { db } from "@/lib/db";
 import {
+  getWorkshopContactUsers,
   isChatEnabled,
+  isWorkshopStaffUser,
+  isWorkshopThread,
   parseChatThread,
   serializeChatMessage,
 } from "@/lib/chat";
@@ -35,6 +38,20 @@ async function requireChatUser() {
   return { session, userId, enabled };
 }
 
+async function resolveWorkshopConversationUserId(params: {
+  staff: boolean;
+  currentUserId: string;
+  requestedUserId: string | null;
+}) {
+  if (!params.staff) return params.currentUserId;
+  if (!params.requestedUserId) return null;
+  const conversationUser = await db.user.findUnique({
+    where: { id: params.requestedUserId },
+    select: { id: true },
+  });
+  return conversationUser?.id ?? null;
+}
+
 export async function GET(request: Request) {
   const access = await requireChatUser();
   if ("error" in access) return access.error;
@@ -51,9 +68,25 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Ugyldigt tidspunkt" }, { status: 400 });
   }
 
+  const staff = await isWorkshopStaffUser(access.userId);
+  let conversationUserId: string | null = null;
+  if (isWorkshopThread(thread)) {
+    conversationUserId = await resolveWorkshopConversationUserId({
+      staff,
+      currentUserId: access.userId,
+      requestedUserId: url.searchParams.get("userId"),
+    });
+    if (!conversationUserId) {
+      return NextResponse.json({ error: "Vælg en samtale" }, { status: 400 });
+    }
+  }
+
   const messages = await db.chatMessage.findMany({
     where: {
       thread: thread.id,
+      ...(isWorkshopThread(thread)
+        ? { conversationUserId }
+        : { conversationUserId: null }),
       ...(afterDate ? { createdAt: { gt: afterDate } } : {}),
     },
     orderBy: { createdAt: afterDate ? "asc" : "desc" },
@@ -71,6 +104,7 @@ export async function GET(request: Request) {
   const ordered = afterDate ? messages : messages.reverse();
   return NextResponse.json({
     thread: { slug: thread.slug, name: thread.name },
+    conversationUserId,
     messages: ordered.map(serializeChatMessage),
   });
 }
@@ -122,10 +156,24 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Du skal være logget ind" }, { status: 401 });
     }
 
+    const staff = await isWorkshopStaffUser(user.id);
+    let conversationUserId: string | null = null;
+    if (isWorkshopThread(thread)) {
+      conversationUserId = await resolveWorkshopConversationUserId({
+        staff,
+        currentUserId: user.id,
+        requestedUserId: String(formData.get("userId") ?? "") || null,
+      });
+      if (!conversationUserId) {
+        return NextResponse.json({ error: "Vælg en samtale" }, { status: 400 });
+      }
+    }
+
     const message = await db.chatMessage.create({
       data: {
         thread: thread.id,
         userId: user.id,
+        conversationUserId,
         body,
         imageBytes,
         imageMimeType,
@@ -140,26 +188,47 @@ export async function POST(request: Request) {
       },
     });
 
-    const recipients = await db.user.findMany({
-      where: { id: { not: user.id } },
-      select: { id: true },
-    });
-
-    if (recipients.length > 0) {
-      const preview = body || "Sendte et billede";
-      void sendPushToUsers(
-        recipients.map((recipient) => recipient.id),
-        {
+    const preview = body || "Sendte et billede";
+    if (isWorkshopThread(thread) && conversationUserId) {
+      const recipientIds = staff
+        ? [conversationUserId]
+        : (await getWorkshopContactUsers())
+            .map((contact) => contact.id)
+            .filter((id) => id !== user.id);
+      if (recipientIds.length > 0) {
+        const staffUrl = `/chat?thread=vaerksted&user=${encodeURIComponent(conversationUserId)}`;
+        void sendPushToUsers(recipientIds, {
           title: thread.name,
           body: `${user.name}: ${preview}`.slice(0, 180),
           data: {
             thread: thread.slug,
-            url: `/chat?thread=${thread.slug}`,
+            url: staff ? `/chat?thread=${thread.slug}` : staffUrl,
           },
-        }
-      ).catch((error) => {
-        console.error("Chat push failed", error instanceof Error ? error.message : "unknown");
+        }).catch((error) => {
+          console.error("Chat push failed", error instanceof Error ? error.message : "unknown");
+        });
+      }
+    } else {
+      const recipients = await db.user.findMany({
+        where: { id: { not: user.id } },
+        select: { id: true },
       });
+
+      if (recipients.length > 0) {
+        void sendPushToUsers(
+          recipients.map((recipient) => recipient.id),
+          {
+            title: thread.name,
+            body: `${user.name}: ${preview}`.slice(0, 180),
+            data: {
+              thread: thread.slug,
+              url: `/chat?thread=${thread.slug}`,
+            },
+          }
+        ).catch((error) => {
+          console.error("Chat push failed", error instanceof Error ? error.message : "unknown");
+        });
+      }
     }
 
     return NextResponse.json({ message: serializeChatMessage(message) });

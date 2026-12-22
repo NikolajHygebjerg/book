@@ -53,6 +53,7 @@ enum PushPlatform {
 enum ChatThread {
   BRAENDINGER
   GENEREL
+  VAERKSTED
 }
 
 model User {
@@ -79,7 +80,8 @@ model User {
   passwordResetTokens  PasswordResetToken[]
   wooCheckoutSessions  WooCheckoutSession[]
   pushDevices          PushDevice[]
-  chatMessages         ChatMessage[]
+  chatMessages         ChatMessage[] @relation("ChatMessageAuthor")
+  workshopConversations ChatMessage[] @relation("ChatConversation")
 }
 
 model AppSettings {
@@ -89,17 +91,20 @@ model AppSettings {
 }
 
 model ChatMessage {
-  id            String     @id @default(cuid())
-  thread        ChatThread
-  userId        String
-  body          String     @default("")
-  imageBytes    Bytes?
-  imageMimeType String?
-  createdAt     DateTime   @default(now())
+  id                  String     @id @default(cuid())
+  thread              ChatThread
+  userId              String
+  conversationUserId  String?
+  body                String     @default("")
+  imageBytes          Bytes?
+  imageMimeType       String?
+  createdAt           DateTime   @default(now())
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user             User  @relation("ChatMessageAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  conversationUser User? @relation("ChatConversation", fields: [conversationUserId], references: [id], onDelete: Cascade)
 
   @@index([thread, createdAt])
+  @@index([thread, conversationUserId, createdAt])
   @@index([userId])
 }
 

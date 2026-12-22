@@ -1,7 +1,12 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { isAdminSession } from "@/lib/admin";
-import { CHAT_THREADS, getChatSettings, parseChatThread } from "@/lib/chat";
+import {
+  CHAT_THREADS,
+  getChatSettings,
+  isWorkshopStaffUser,
+  parseChatThread,
+} from "@/lib/chat";
 import { requireSessionUserId } from "@/lib/session-user";
 import { db } from "@/lib/db";
 import { ChatRoom } from "@/components/chat/chat-room";
@@ -9,19 +14,20 @@ import { ChatRoom } from "@/components/chat/chat-room";
 export default async function ChatPage({
   searchParams,
 }: {
-  searchParams: Promise<{ thread?: string }>;
+  searchParams: Promise<{ thread?: string; user?: string }>;
 }) {
   const session = await auth();
   if (!session) redirect("/login");
 
   const userId = await requireSessionUserId(session);
-  const [settings, user, params] = await Promise.all([
+  const [settings, user, params, workshopStaff] = await Promise.all([
     getChatSettings(),
     db.user.findUnique({
       where: { id: userId },
       select: { id: true, name: true },
     }),
     searchParams,
+    isWorkshopStaffUser(userId),
   ]);
 
   if (!user) redirect("/api/session/clear");
@@ -43,8 +49,14 @@ export default async function ChatPage({
       currentUserId={user.id}
       currentUserName={user.name}
       initialThread={thread.slug}
-      threads={CHAT_THREADS.map((item) => ({ slug: item.slug, name: item.name }))}
+      initialConversationUserId={params.user ?? null}
+      threads={CHAT_THREADS.map((item) => ({
+        slug: item.slug,
+        name: item.name,
+        kind: item.kind,
+      }))}
       chatEnabled={settings.chatEnabled}
+      isWorkshopStaff={workshopStaff}
     />
   );
 }

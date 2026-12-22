@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { isAdminSession } from "@/lib/admin";
 import { db } from "@/lib/db";
-import { isChatEnabled } from "@/lib/chat";
+import { canAccessChatImage, isChatEnabled, isWorkshopStaffUser } from "@/lib/chat";
 import { resolveSessionUserId } from "@/lib/session-user";
 
 export const runtime = "nodejs";
@@ -29,11 +29,27 @@ export async function GET(
   const { id } = await params;
   const message = await db.chatMessage.findUnique({
     where: { id },
-    select: { imageBytes: true, imageMimeType: true },
+    select: {
+      imageBytes: true,
+      imageMimeType: true,
+      thread: true,
+      conversationUserId: true,
+    },
   });
 
   if (!message?.imageBytes || !message.imageMimeType) {
     return NextResponse.json({ error: "Billedet blev ikke fundet" }, { status: 404 });
+  }
+
+  const staff = await isWorkshopStaffUser(userId);
+  const allowed = await canAccessChatImage({
+    userId,
+    isStaff: staff,
+    thread: message.thread,
+    conversationUserId: message.conversationUserId,
+  });
+  if (!allowed) {
+    return NextResponse.json({ error: "Ingen adgang" }, { status: 403 });
   }
 
   return new NextResponse(Buffer.from(message.imageBytes), {
